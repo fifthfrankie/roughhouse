@@ -1,0 +1,25 @@
+// Writes c/index.md, the one file an AI reads to choose and add a component.
+import { writeFileSync, existsSync } from 'node:fs';
+import { all, recipe, rules } from './catalog.js';
+
+const missing = all.filter(c => !existsSync(new URL(`../c/${c.id}.js`, import.meta.url)));
+if (missing.length) throw new Error('No file in c/ for: ' + missing.map(c => c.id));
+
+writeFileSync(new URL('../c/index.md', import.meta.url), `# Roughhouse: ${all.length} animated components
+
+Choose with the table, then use only that component's recipe. Do not open the .js files.
+File paths start at the folder that holds c/. While the gallery runs, that is http://localhost:4321/
+Skip a component if its "not when" applies. No more than two on a page.
+
+| id | job | good for | not when |
+|---|---|---|---|
+${all.map(c => `| ${c.id} | ${c.job} | ${c.use} | ${c.skip} |`).join('\n')}
+
+## House rules
+
+${rules}
+
+## Recipes
+
+${all.map(c => `### ${c.id}\n${recipe(c, '')}`).join('\n\n')}
+`);

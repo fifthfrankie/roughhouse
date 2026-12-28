@@ -1,0 +1,80 @@
+@font-face { font-family: Bagel; src: url(fonts/bagel-fat.woff2) format("woff2"); }
+@font-face { font-family: Karla; src: url(fonts/karla.woff2) format("woff2"); font-weight: 200 800; }
+/* DARN: one long sewing thread. The page goes sideways, and a needle sews its way through everything as you scroll.
+
+LAYOUT  A row of .panel sections, each as tall as the window and as wide as its content needs (--w). Never two the same width in a row.
+        Things hang from the thread, get sewn over by it, or sit under it. On phones the row turns into a column and the needle sews downwards.
+        Order: .cut (headline) > one big cloth > a row of hung things > one patch to pull off > where to find us.
+STARS   Slice for the headline only. Cloth for one promise of 2 to 4 words. Peel for one before and after.
+MOTION  Soft and loose. Things swing from a peg and settle. Nothing snaps and nothing slides in.
+TYPE    Bagel Fat One, big and lower case, for headlines and prices. Karla for everything else.
+COLOUR  --sky is the wall. --thread is only for thread. --yolk, --moss, --plum and white are fabrics.
+WORDS   Warm, a bit cheeky, first person plural.
+SUITS   Makers, repair, food, kids, small local shops. Skip it for long reading or anything with more than about six sections. */
+:root {
+  --sky: #8ccbf2; --ink: #1c1633; --thread: #e0182d; --yolk: #ffc02e; --moss: #0f6b4f; --plum: #6b2458;
+  --pad: clamp(20px, 5vw, 80px);
+  --slice: { "gap": 20, "heal": 1.6 };
+  --cloth: { "wind": 0.8, "gravity": 0.9 };
+  --peel: { "back": "#fff4dc", "restick": 2.6 };
+}
+*, ::before, ::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--sky); color: var(--ink); font: 500 19px/1.45 Karla, system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 5px; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+h1, h2, .fat { font-family: Bagel, "Arial Rounded MT Bold", sans-serif; font-weight: 400; line-height: .92; margin: 0; }
+h2 { font-size: clamp(46px, min(6.6vw, 13vh), 112px); }
+p { margin: 0; max-width: 36ch; }
+/* Small text always sits on a white woven label, so the thread never runs through it. */
+.panel :is(p, dl, .label) { position: relative; z-index: 3; background: #fff; padding: 18px 22px; outline: 2px dashed var(--thread); outline-offset: -8px; }
+
+.menu { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; flex-wrap: wrap; gap: 0 28px; padding: 14px var(--pad); font-weight: 750; pointer-events: none; }
+.menu a { min-height: 44px; display: inline-flex; align-items: center; pointer-events: auto; }
+.menu a:first-child { margin-right: auto; font-size: 30px; text-decoration: none; }
+.line { height: 100%; overflow: auto hidden; scrollbar-width: none; outline-offset: -4px; }
+.line::-webkit-scrollbar { display: none; }
+.track { position: relative; display: flex; width: max-content; height: 100%; }
+.panel { position: relative; width: var(--w); height: 100%; padding: 84px var(--pad) 74px; display: grid; align-content: center; }
+.thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.thread path { fill: none; stroke: var(--thread); stroke-width: 7; stroke-linecap: round; }
+.thread .todo { stroke-width: 3; stroke-dasharray: 2 16; opacity: .7; }
+.thread g path { fill: #f4f6fa; stroke: var(--ink); stroke-width: 2.5; }
+
+.cut h1 { font-size: min(21vw, 56vh - 150px); letter-spacing: -.02em; white-space: nowrap; line-height: .84; }
+.cut .low { display: flex; flex-wrap: wrap; gap: 14px 60px; align-items: end; margin-top: 7vh; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.3; }
+.btn { position: relative; z-index: 3; display: inline-flex; align-items: center; min-height: 60px; padding: 8px 30px; background: var(--ink); color: #fff; font: 400 26px/1 Bagel, sans-serif; text-decoration: none; border-radius: 40px; transition: transform .7s cubic-bezier(.3, 2.4, .5, 1); }
+.btn:hover { transform: rotate(-4deg) scale(1.05); }
+.hung { height: min(74vh, 720px); color: var(--ink); --accent: var(--yolk); font: 400 40px Bagel, sans-serif; }
+.sheet { grid-template-columns: minmax(0, 1fr) 300px; align-items: center; gap: 0 20px; }
+
+.pegs { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: clamp(20px, 3vw, 56px); }
+.pegs li { position: relative; z-index: 3; width: clamp(150px, 32vh, 290px); transform-origin: 50% 0; animation: swing 3.2s calc(var(--i) * -.83s) ease-in-out infinite alternate; }
+.pegs li:nth-child(even) { margin-top: 7vh; }
+@keyframes swing { from { rotate: -3.5deg; } to { rotate: 3.5deg; } }
+.pegs svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 0; transition: transform 1.4s cubic-bezier(.25, 3.2, .4, .8); }
+.pegs li:hover svg { transform: rotate(13deg); }
+.pegs .label { width: max-content; max-width: 100%; margin-top: 14px; padding: 12px 18px 14px; } .pegs b { display: block; font: 400 clamp(30px, 5.4vh, 50px)/1 Bagel, sans-serif; margin: 0 0 4px; }
+
+.patch { grid-template-columns: auto minmax(0, 340px); align-items: center; gap: 30px 70px; }
+.patch [data-c] { width: min(66vh, 78vw); height: min(62vh, 78vw); rotate: -4deg; }
+.patch [data-c] > div { display: grid; place-content: center; text-align: center; padding: 24px; font-size: clamp(44px, 11vh, 110px); }
+.gingham { color: #fff; background: repeating-linear-gradient(0deg, rgb(255 255 255/.24) 0 34px, transparent 0 68px), repeating-linear-gradient(90deg, rgb(255 255 255/.24) 0 34px, transparent 0 68px), var(--plum); outline: 5px dashed #fff; outline-offset: -18px; }
+.mended { background: var(--moss); color: #fff; }
+.find { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 30px 60px; background: var(--yolk); }
+.find dl { margin: 0; padding: 30px 34px; display: grid; grid-template-columns: auto 1fr; gap: 8px 26px; font-size: 22px; align-content: center; }
+.find dt { font-weight: 800; } .find dd { margin: 0; }
+.find small { grid-column: 1 / -1; font-size: 15px; }
+
+@media (max-width: 800px) {
+  html, body, .line { height: auto; } .line { overflow: clip; }
+  .track { display: block; width: 100%; height: auto; }
+  .panel { width: 100%; height: auto; min-height: 88svh; padding: 90px var(--pad); grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .menu { position: absolute; }
+  .cut h1 { font-size: 20.5vw; }
+  .hung { height: 96vw; margin: 0 calc(var(--pad) * -.7); }
+  .pegs { flex-wrap: wrap; justify-content: center; gap: 40px 24px; } .pegs li { width: 42%; }
+  .thread { z-index: 0; } .panel > * { position: relative; }
+}
+@media (prefers-reduced-motion: reduce) { html:not([data-motion=on]) :is(*, ::before, ::after) { animation: none !important; transition: none !important; } }
+html[data-motion=off] :is(*, ::before, ::after) { animation: none !important; transition: none !important; }

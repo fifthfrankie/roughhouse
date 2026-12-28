@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-style="hull">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skerry night ferries</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/shoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hull.css">
+<script src="bench.js"></script>
+</head>
+<body>
+<div class="depth" aria-hidden="true">12 m</div>
+<main>
+  <div class="ship">
+    <header class="bow">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19C45 20 78 17 100 10 98 38 89 60 89 100H0Z"/></svg>
+      <nav aria-label="Main"><a href="#top">Skerry</a><a href="#sailings">Sailings</a><a href="#cabins">Cabins</a><a href="#ticket">Ticket</a></nav>
+      <div class="name" id="top">
+        <h1>Skerry</h1>
+        <p>Sleep on the North Sea. Wake up somewhere better.</p>
+      </div>
+    </header>
+    <div class="plate">
+      <div class="board"><div data-c="flipdots" style="height:100%">Bergen,19:30,Boarding</div></div>
+      <section class="deck" id="sailings">
+        <h2>Tonight</h2>
+        <p style="margin-top:20px">Pick a ship and the board changes. Every crossing leaves in the evening and lands after breakfast.</p>
+        <ul class="trips"></ul>
+      </section>
+      <div class="marks stencil" aria-hidden="true"><span>12</span><span>11</span><span>10</span><span>9</span><span>8</span></div>
+    </div>
+  </div>
+  <div class="water" aria-hidden="true"><i></i><i></i></div>
+  <div class="sea">
+    <div class="plate">
+      <section class="under" id="cabins">
+        <h2>Below the waterline</h2>
+        <p style="margin-top:24px">It is quieter down here, and it rocks less. All cabins have clean sheets, a lamp and a door that locks.</p>
+        <ul class="ports">
+          <li style="--w:20%"><div class="port" style="--in:#f3b28e;--level:74%"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M58 96q0-26 22-26h14v78H58Z" fill="#14211d"/><path d="M52 140h88v18H52Z" fill="#14211d"/><path d="M130 158h10v26h-10ZM56 158h10v26H56Z" fill="#14211d"/><circle cx="116" cy="60" r="15" fill="#fff"/></svg></div><b class="stencil">Chair</b>£38. Reclines most of the way.</li>
+          <li style="--w:27%"><div class="port" style="--in:#ffd9a8;--level:64%"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 74h200v12H0ZM0 142h200v12H0Z" fill="#6d1d12"/><path d="M34 58q0-12 12-12h30v28H34ZM34 126q0-12 12-12h30v28H34Z" fill="#fff"/><path d="M80 52h120v22H80ZM80 120h120v22H80Z" fill="#00604a"/><path d="M22 0h6v200h-6Z" fill="#6d1d12"/></svg></div><b class="stencil">Bunk</b>£64. Two to a room, curtain each.</li>
+          <li style="--w:36%"><div class="port" style="--in:#f7d3c0;--level:80%"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M0 128h200v72H0Z" fill="#14211d"/><path d="M26 104q0-16 16-16h32q12 0 12 12v28H26Z" fill="#fff"/><path d="M80 104h94q14 0 14 14v30H26v-20h54Z" fill="#9c3020"/><path d="M150 0h4v34h-4Z" fill="#14211d"/><path d="M130 58q0-24 22-24t22 24Z" fill="#ffd84a"/></svg></div><b class="stencil">Cabin</b>£118. Your own room, shower and kettle.</li>
+        </ul>
+      </section>
+      <section class="ticket" id="ticket">
+        <h2>Tear to board</h2>
+        <div data-c="tear"><div><strong class="stencil" id="t-to">Bergen</strong><span id="t-note"></span></div><button type="button" class="stencil">Board</button></div>
+        <output id="t-said"></output>
+      </section>
+      <div class="marks stencil" aria-hidden="true"><span></span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+    </div>
+  </div>
+</main>
+<footer class="keel">
+  <b class="stencil">Keel. That's all of it.</b>
+  <p>Skerry Line, Regent Quay, Aberdeen</p><p>Boarding shuts 40 minutes before departure. The ship won't wait, and neither will the tide.</p><p>Sample page. Skerry is made up, and so are its sailings and prices.</p>
+</footer>
+<script type="module">
+import { say } from './start.js';
+const trips = [
+  { to: 'Bergen', out: '19:30', land: '08:10', from: 'Aberdeen, berth 2' },
+  { to: 'Lerwick', out: '20:15', land: '07:30', from: 'Aberdeen, berth 5' },
+  { to: 'Esbjerg', out: '18:45', land: '09:20', from: 'Newcastle, berth 1' },
+  { to: 'Torshavn', out: '17:00', land: '11:45', from: 'Scrabster, berth 1' },
+];
+const list = document.querySelector('.trips'), board = document.querySelector('[data-c=flipdots]'), $ = id => document.getElementById(id);
+list.innerHTML = trips.map(t => `<li><button type="button" aria-pressed="false"><span class="stencil">${t.to}</span><span>Leaves ${t.out}</span><span>Lands ${t.land}</span><span>${t.from}</span></button></li>`).join('');
+let now = trips[0];
+const pick = t => {
+  now = t;
+  [...list.children].forEach((li, i) => li.firstChild.setAttribute('aria-pressed', trips[i] === t));
+  $('t-to').textContent = t.to; $('t-note').textContent = `${t.from}. Leaves ${t.out}, lands ${t.land}.`;
+};
+pick(now);
+list.onclick = e => { const b = e.target.closest('button'); if (b) { const t = trips[[...list.children].indexOf(b.parentNode)]; pick(t); say(board, `${t.to},${t.out},Boarding`); } };
+addEventListener('tear', () => { $('t-said').textContent = `Torn. ${now.to}, tonight at ${now.out}. (This is a sample, so nothing is booked.)`; });
+
+const depth = document.querySelector('.depth');
+const read = () => { depth.textContent = `${(12 * (1 - scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))).toFixed(1)} m`; };
+addEventListener('scroll', read, { passive: true }); read();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+@font-face { font-family: Shoulders; src: url(fonts/shoulders-stencil.woff2) format("woff2"); font-weight: 900; }
+@font-face { font-family: Overpass; src: url(fonts/overpass.woff2) format("woff2"); font-weight: 100 900; }
+/* HULL: the page is the side of a ship. Scrolling goes down it, from the sky, past the waterline, to the keel.
+
+LAYOUT  One tall hull fills the left 89% of the page. The strip on the right is the outside world: sky, then sea.
+        Order: .bow (name) > .deck (what people came for) > .water > .under (detail, darker) > .keel (contact).
+        Public and practical things go above the waterline. Private, quieter or deeper things go below it.
+        Painted numbers down the edge count down to 0 at the keel. No cards and no boxes: things are painted on the steel, or cut into it.
+STARS   Flip dots for the one live fact. Tear for the one main action. Never use either twice on a page.
+MOTION  Heavy. Things arrive slowly from the side and stop without bouncing. Water never stops moving.
+TYPE    Stencil capitals only for names, places and numbers, very large. Overpass for everything else.
+COLOUR  --top above the water, --low below it, --paint for all lettering. --board only for the flip-dot board and the keel.
+WORDS   Plain and short, like a crew notice.
+SUITS   Travel, freight, events, anything with a timetable or a journey. Skip it for shops with many products. */
+:root {
+  --sky: #f7d3c0; --sea: #0c4048; --top: #00604a; --low: #9c3020; --paint: #fff; --board: #101513; --ink: #14211d;
+  --edge: 11%; --board-h: clamp(110px, 24svh, 220px); --pad: clamp(20px, 5vw, 80px);
+  --slow: cubic-bezier(.12, .8, .2, 1);
+  --flipdots: { "hold": 3.4, "brush": 2.6, "off": "#26302c" };
+  --tear: { "tooth": 11, "again": 2.2 };
+}
+*, ::before, ::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--board); }
+body { margin: 0; background: var(--sky); color: var(--paint); font: 500 18px/1.5 Overpass, system-ui, sans-serif; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 5px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 4px solid #ffd84a; outline-offset: 4px; }
+h1, h2, .stencil { font-family: Shoulders, Impact, sans-serif; font-weight: 900; line-height: .88; text-transform: uppercase; margin: 0; }
+h2 { font-size: clamp(60px, 10vw, 168px); }
+p { margin: 0; max-width: 46ch; }
+
+/* Above the water */
+.ship { animation: arrive 2.4s var(--slow) backwards; }
+@keyframes arrive { from { transform: translateX(-101%); } }
+.bow { position: relative; isolation: isolate; min-height: calc(100svh - var(--board-h) - 72px); display: flex; flex-direction: column; }
+.bow > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--top); z-index: -1; }
+.bow nav { display: flex; flex-wrap: wrap; gap: 4px 30px; padding: 16px var(--pad); color: var(--ink); font-weight: 700; }
+.bow nav a { min-height: 44px; display: inline-flex; align-items: center; }
+.bow nav a:first-child { margin-right: auto; }
+.bow .name { padding: 0 calc(var(--edge) + 1%) 0 var(--pad); margin-top: auto; }
+.bow h1 { font-size: min(29vw, 54svh); margin-left: -.04em; }
+.bow .name p { font-size: clamp(22px, 2.7vw, 42px); line-height: 1.15; font-weight: 650; max-width: 24ch; margin: 2vh 0 3vh; }
+.plate { position: relative; width: calc(100% - var(--edge)); background: var(--top); }
+.board { position: sticky; top: 0; z-index: 2; height: var(--board-h); background: var(--board); color: #fff; border-block: 8px solid #004737; }
+.deck { scroll-margin-top: var(--board-h); padding: 8vh var(--pad) 14vh; }
+.trips { list-style: none; margin: 6vh 0 0; padding: 0; }
+.trips button { width: 100%; display: grid; grid-template-columns: minmax(0, 2.3fr) 1fr 1fr 1.5fr; gap: 6px 24px; align-items: end; text-align: left; padding: 14px 0; border: 0; background: none; cursor: pointer; transition: padding .7s var(--slow); }
+.trips .stencil { font-size: clamp(44px, 6.6vw, 116px); }
+.trips span:not(.stencil) { font-size: clamp(16px, 1.5vw, 22px); font-weight: 600; padding-bottom: .2em; }
+.trips button:hover, .trips button[aria-pressed=true] { padding-left: 5%; }
+.trips button[aria-pressed=true] .stencil { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .1em; }
+
+/* Painted numbers on the edge, and the pointer that shows how deep you are */
+.marks { position: absolute; inset: 0 14px 0 auto; display: flex; flex-direction: column; justify-content: space-around; font-size: clamp(28px, 4vw, 60px); pointer-events: none; }
+.depth { position: fixed; z-index: 5; right: 0; top: 50%; width: max(var(--edge), 56px); translate: 0 -50%; padding: 8px 4px 6px 14px; background: #fff; color: var(--ink); clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); font-weight: 800; font-size: clamp(12px, 1.4vw, 20px); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* The waterline and everything under it */
+.water { overflow-x: clip; position: relative; height: 16px; background: var(--paint); }
+.water i { position: absolute; left: 0; width: calc(100% + 480px); bottom: -64px; height: 80px; z-index: 1; background: var(--sea); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='80'%3E%3Cpath d='M0 26C60 26 70 6 120 6S190 34 240 34 310 12 360 12 420 26 480 26V66C420 66 410 52 360 52S290 74 240 74 170 46 120 46 60 66 0 66Z'/%3E%3C/svg%3E") repeat-x; animation: swell 9s linear infinite; }
+.water i + i { background: #2b7a80; bottom: -48px; animation-duration: 14s; animation-direction: reverse; z-index: 0; }
+@keyframes swell { to { transform: translateX(-480px); } }
+.sea { background: linear-gradient(var(--sea), #051d22); }
+.sea .plate { background: linear-gradient(var(--low), #6d1d12); }
+.under { padding: 190px var(--pad) 12vh; }
+.ports { list-style: none; margin: 7vh 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 5vh 4%; }
+.ports li { flex: 1 1 var(--w); min-width: 180px; max-width: 440px; }
+.ports .stencil { display: block; font-size: clamp(40px, 5vw, 76px); margin: 22px 0 8px; }
+.port { aspect-ratio: 1; border-radius: 50%; overflow: hidden; position: relative; background: var(--in); box-shadow: 0 0 0 12px #6d1d12, 0 0 0 16px #c4543f; transform: translateZ(0); }
+.port svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.port::after { content: ""; position: absolute; left: -50%; top: var(--level); width: 200%; aspect-ratio: 1; border-radius: 44%; background: rgb(18 110 120 / .72); animation: slosh 13s linear infinite; }
+.port:hover::after { animation-duration: 3s; }
+@keyframes slosh { to { transform: rotate(1turn); } }
+.ticket { padding: 6vh var(--pad) 16vh; }
+.ticket [data-c] { height: clamp(210px, 34vh, 330px); max-width: 980px; margin-top: 7vh; color: var(--ink); }
+.ticket [data-c] > * { background: #ffe9dd; color: var(--ink); padding: clamp(18px, 2.6vw, 38px); }
+.ticket [data-c] > div { display: flex; flex-direction: column; justify-content: space-between; }
+.ticket strong { font-size: clamp(52px, 9.5vw, 150px); }
+.ticket [data-c] > button[type] { width: 25%; min-width: 92px; font-family: Shoulders, Impact, sans-serif; font-weight: 900; font-size: clamp(30px, 4.6vw, 76px); }
+.ticket output { display: block; min-height: 3em; margin-top: 28px; font-size: 20px; font-weight: 650; max-width: 46ch; }
+.keel { background: var(--board); padding: 9vh calc(var(--edge) + 2%) 100px var(--pad); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 30px 50px; }
+.keel .stencil { font-size: clamp(44px, 6vw, 90px); grid-column: 1 / -1; }
+
+@media (max-width: 700px) {
+  .depth { padding-left: 13px; }
+  body { font-size: 17px; }
+  .bow nav { gap: 0 18px; }
+  .trips .stencil { font-size: 15vw !important; }
+  .trips button { grid-template-columns: 1fr 1fr; } .trips .stencil { grid-column: 1 / -1; }
+  .deck, .under, .ticket { padding-right: 44px; }
+  .ports li { flex-basis: 100%; max-width: 280px; }
+  .marks { right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { html:not([data-motion=on]), html:not([data-motion=on]) :is(*, ::before, ::after) { animation: none !important; transition: none !important; scroll-behavior: auto; } }
+html[data-motion=off], html[data-motion=off] :is(*, ::before, ::after) { animation: none !important; transition: none !important; scroll-behavior: auto; }

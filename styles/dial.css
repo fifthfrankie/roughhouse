@@ -1,0 +1,67 @@
+@font-face { font-family: Rozha; src: url(fonts/rozha.woff2) format("woff2"); }
+@font-face { font-family: Hanken; src: url(fonts/hanken.woff2) format("woff2"); font-weight: 100 900; }
+/* DIAL: the menu is a big wheel, and the whole site fits on one screen. Turn the wheel and the screen floods with the next section.
+
+LAYOUT  Wheel on the left, one .stop on the right. The window never scrolls; a stop scrolls inside itself only if it must.
+        3 to 7 stops, each named with one word. Each stop does one thing and fills the space with it.
+STARS   Wheel is the menu, always. Squeeze for the live thing on the first stop. Strings for the one list. Peel for one object.
+MOTION  Snappy, with a click to it. A new stop floods out from the pointer in under a second.
+TYPE    Rozha One, enormous, for headlines. Hanken Grotesk for everything else. Nothing in between.
+COLOUR  Two colours per stop and no more: --bg and --ink, set on the section. Neighbours must clash. The wheel wears them swapped.
+WORDS   Confident and brief. A stop has at most 40 words, lists aside.
+SUITS   Radio, music, studios, portfolios, venues, anything small with a strong voice. Skip it for shops, docs or long text. */
+:root {
+  --bg: #e4122f; --ink: #ffe0ec; --pad: clamp(18px, 3.4vw, 56px);
+  --flood: .75s cubic-bezier(.7, 0, .2, 1);
+  --wheel: { "friction": 2.4, "spokes": 15 };
+  --squeeze: { "strength": 6, "spread": 0.22, "gap": 8 };
+  --strings: { "pull": 26, "ring": 2.2, "sound": true };
+  --peel: { "back": "#ffffff", "restick": 3 };
+}
+*, ::before, ::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 550 19px/1.4 Hanken, system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 5px; }
+:focus-visible { outline: 4px solid currentColor; outline-offset: -8px; }
+h1, h2, .fat { font-family: Rozha, "Bodoni 72", Didot, serif; font-weight: 400; line-height: .9; margin: 0; }
+p { margin: 0; max-width: 44ch; }
+
+.menu { position: fixed; z-index: 3; inset: 0 auto 0 0; width: 41vw; color: var(--ink); --accent: var(--ink); font: 400 clamp(34px, 4vw, 66px) Rozha, serif; transition: color .5s; }
+.menu [data-c] { width: 100%; height: 100%; }
+.menu [data-c] .on { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+.mark { position: fixed; z-index: 4; left: var(--pad); top: 50%; translate: 0 -50%; color: var(--bg); font-size: clamp(38px, 5vw, 84px); pointer-events: none; transition: color .5s; }
+.mark small { display: block; font: 650 17px/1.3 Hanken, sans-serif; margin-top: 12px; }
+
+.stop { position: fixed; inset: 0; background: var(--bg); color: var(--ink); padding: var(--pad) var(--pad) 76px 43vw; display: grid; gap: 3vh; overflow: auto; }
+.stop[hidden] { display: none; }
+.stop.in { animation: flood var(--flood); }
+@keyframes flood { from { clip-path: circle(0 at 30vw 50vh); } to { clip-path: circle(130vmax at 30vw 50vh); } }
+.live { grid-template-rows: minmax(0, 1fr) auto; }
+.live [data-c] { min-height: 0; font: 400 40px Rozha, serif; }
+.live p { font-size: clamp(20px, 2vw, 30px); line-height: 1.25; }
+.shows { align-content: center; }
+.shows [data-c] li { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: .24em 0 .3em; font: 400 min(5vw, 10.4vh)/1 Rozha, serif; }
+.shows [data-c] li span { font: 650 clamp(16px, 1.5vw, 22px)/1 Hanken, sans-serif; }
+.record { align-content: center; justify-items: start; }
+.record [data-c] { width: min(46vw, 66vh); height: min(46vw, 66vh); }
+.sleeve { display: grid; align-content: space-between; padding: 6%; background: var(--ink); color: var(--bg); font: 400 min(9vw, 13vh)/.84 Rozha, serif; }
+.sleeve small { font: 650 17px/1.3 Hanken, sans-serif; }
+.vinyl { display: grid; place-items: center; }
+.vinyl i { width: 100%; aspect-ratio: 1; border-radius: 50%; animation: play 2.4s linear infinite; background: radial-gradient(circle, var(--bg) 0 2.5%, #ffd23e 0 17%, transparent 0), conic-gradient(from 20deg, #3b3b3b, #111 12% 38%, #3b3b3b 50%, #111 62% 88%, #3b3b3b); mask: radial-gradient(circle, #000 0 18%, rgb(0 0 0/.92) 0 19%, #000 0 70.5%, transparent 0); }
+@keyframes play { to { rotate: 1turn; } }
+.big { align-content: center; }
+.big .fat { font-size: min(7.4vw, 14vh); text-wrap: balance; }
+.big p { font-size: clamp(19px, 1.7vw, 25px); }
+
+@media (max-width: 800px) {
+  .menu { inset: auto 0 0; width: 100%; height: 38svh; font-size: 32px; }
+  .mark { left: 16px; top: auto; bottom: 19svh; translate: 0 50%; font-size: 30px; } .mark small { display: none; }
+  .stop { padding: 20px 18px; bottom: 38svh; align-content: center; }
+  .live { align-content: stretch; }
+  .shows [data-c] li { font-size: min(9vw, 5.6svh); }
+  .record [data-c] { width: min(88vw, 40svh); height: min(88vw, 40svh); } .sleeve { font-size: 7svh; }
+  .big .fat { font-size: 12.5vw; }
+  @keyframes flood { from { clip-path: circle(0 at 50% 100%); } to { clip-path: circle(130vmax at 50% 100%); } }
+}
+@media (prefers-reduced-motion: reduce) { html:not([data-motion=on]) :is(*, ::before, ::after) { animation: none !important; transition: none !important; } }
+html[data-motion=off] :is(*, ::before, ::after) { animation: none !important; transition: none !important; }

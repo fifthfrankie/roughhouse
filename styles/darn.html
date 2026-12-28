@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-style="darn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darn clothes repair</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/bagel-fat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="darn.css">
+<script src="bench.js"></script>
+</head>
+<body>
+<nav class="menu" aria-label="Main"><a class="fat" href="#cut">darn</a><a href="#prices">Prices</a><a href="#patch">Before and after</a><a href="#find">Find us</a></nav>
+<main class="line" tabindex="0" aria-label="Darn, scrolls sideways">
+  <div class="track">
+    <section class="panel cut" id="cut" style="--w:100vw">
+      <h1 data-c="slice">we mend<br>it all</h1>
+      <div class="low"><p>Go on, cut the headline. We'll sew it back up. We do the same for jeans, jumpers and that coat you love.</p><a class="btn" href="#find">bring it in</a></div>
+    </section>
+    <section class="panel sheet" style="--w:max(94vw,1000px)">
+      <div class="hung" data-c="cloth">good<br>as old</div>
+      <p>New clothes are fine. Yours already know your elbows. Give it a tug, it's stronger than it looks.</p>
+    </section>
+    <section class="panel" id="prices" style="--w:max-content">
+      <h2 style="margin-bottom:5vh">what's broken?</h2>
+      <ul class="pegs">
+        <li style="--i:0"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M62 10 8 44l22 42 24-12v106h92V74l24 12 22-42-54-34q-38 26-76 0Z" fill="#fff"/><path d="m84 104 34-8 8 32-34 8Z" fill="#e0182d"/><path d="m90 109 23-5 5 20-23 5Z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/></svg><div class="label"><b>£6</b>Holes in tees</div></li>
+        <li style="--i:1"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M50 8h100l16 174h-50L100 70 84 182H34Z" fill="#27408b"/><path d="M50 8h100l2 18H48Z" fill="#1c1633"/><path d="m46 112 34-3 3 32-40 3Z" fill="#ffc02e"/><path d="m52 117 23-2 2 21-27 2Z" fill="none" stroke="#1c1633" stroke-width="3" stroke-dasharray="6 5"/></svg><div class="label"><b>£14</b>Knees and hems</div></li>
+        <li style="--i:2"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M60 14 6 150l34 14 22-54v70h76v-70l22 54 34-14-54-136q-40 24-80 0Z" fill="#0f6b4f"/><path d="M62 96h76v14H62ZM62 124h76v14H62Z" fill="#8ccbf2"/><path d="M62 166h76v14H62Z" fill="#ffc02e"/></svg><div class="label"><b>£18</b>Moths in jumpers</div></li>
+        <li style="--i:3"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M76 8h60v96q0 14-12 24l-44 40q-20 18-38 2t2-38l32-30Z" fill="#e0182d"/><path d="M76 8h60v24H76Z" fill="#fff"/><path d="M44 136q18 0 26 30-14 14-28 4t2-34Z" fill="#fff"/></svg><div class="label"><b>£4</b>Socks, the pair</div></li>
+        <li style="--i:4"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M64 8 14 38l8 118h28V80l6 104h88l6-104v76h28l8-118-50-30-36 34Z" fill="#6b2458"/><path d="M100 42v142" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><circle cx="110" cy="76" r="6" fill="#ffc02e"/><circle cx="110" cy="110" r="6" fill="#ffc02e"/><circle cx="110" cy="144" r="6" fill="#ffc02e"/></svg><div class="label"><b>£32</b>Coat linings</div></li>
+      </ul>
+    </section>
+    <section class="panel patch" id="patch" style="--w:max(88vw,960px)">
+      <div class="fat" data-c="peel"><div class="gingham">big<br>rip</div><div class="mended">what<br>rip?</div></div>
+      <div><h2>pull the patch</h2><p style="margin-top:24px">Ask for invisible and nobody will know. Ask for loud and we'll use the red thread.</p></div>
+    </section>
+    <section class="panel find" id="find" style="--w:max(76vw,900px)">
+      <h2 style="font-size:min(12vw,26vh)">bring<br>it in</h2>
+      <dl><dt>Where</dt><dd>12 Bobbin Row, by the bridge</dd><dt>When</dt><dd>Tuesday to Saturday, 9 to 5</dd><dt>How long</dt><dd>A week. Socks while you wait.</dd><dt>Ask</dt><dd><a href="tel:+441315550142">0131 555 0142</a></dd></dl>
+      <small style="position:relative;z-index:3">Sample page. Darn is made up, and so are its address and prices.</small>
+    </section>
+    <svg class="thread" aria-hidden="true"><path class="todo"/><path class="done"/><g><path d="M-4 0Q-8-7-18-7H-60Q-72-7-72 0T-60 7H-18Q-8 7-4 0Z" transform="translate(76)"/><path d="M8 0h16" style="stroke-width:4"/><path d="M70-5 140 0 70 5Z"/></g></svg>
+  </div>
+</main>
+<script type="module">
+import './start.js';
+const line = document.querySelector('.line'), track = document.querySelector('.track'), svg = document.querySelector('.thread');
+const [todo, done] = svg.children, needle = svg.querySelector('g'), column = matchMedia('(max-width: 800px)');
+let total = 1;
+
+// The thread weaves along the row of panels, or down the column on a phone.
+function weave() {
+  const L = column.matches ? track.clientHeight : track.clientWidth, across = column.matches ? track.clientWidth : track.clientHeight;
+  const n = Math.round(L / (across * (column.matches ? 1 : .8))), step = L / n, levels = column.matches ? [.94, .06] : [.9, .1, .86, .12];
+  const pt = (a, b) => column.matches ? `${b * across} ${a}` : `${a} ${b * across}`, at = i => levels[i % levels.length];
+  let d = `M${pt(0, at(0))}`;
+  for (let i = 0; i < n; i++) d += `C${pt((i + .55) * step, at(i))} ${pt((i + .45) * step, at(i + 1))} ${pt((i + 1) * step, at(i + 1))}`;
+  todo.setAttribute('d', d); done.setAttribute('d', d);
+  total = done.getTotalLength(); done.style.strokeDasharray = total;
+  sew();
+}
+function sew() {
+  const box = track.getBoundingClientRect(), [gone, all, view] = column.matches ? [-box.top, track.clientHeight, innerHeight] : [line.scrollLeft, track.clientWidth, line.clientWidth];
+  // The needle starts a third of the way across the window and reaches the end with the last panel.
+  const want = view * .34 + gone / Math.max(1, all - view) * (all - view * .34 - 170), axis = column.matches ? 'y' : 'x';
+  let lo = 0, hi = total;
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; done.getPointAtLength(m)[axis] < want ? lo = m : hi = m; }
+  const p = done.getPointAtLength(lo), q = done.getPointAtLength(Math.max(0, lo - 2));
+  done.style.strokeDashoffset = total - lo;
+  needle.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI})`);
+}
+new ResizeObserver(weave).observe(track);
+line.addEventListener('scroll', sew, { passive: true }); addEventListener('scroll', sew, { passive: true });
+line.addEventListener('wheel', e => {
+  if (column.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault(); line.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1);
+}, { passive: false });
+line.addEventListener('keydown', e => {
+  const d = { ArrowDown: .2, ArrowUp: -.2, PageDown: .8, PageUp: -.8, ' ': .8, Home: -99, End: 99 }[e.key];
+  if (d && e.target === line && !column.matches) { e.preventDefault(); line.scrollBy({ left: d * innerWidth, behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' }); }
+});
+for (const a of document.querySelectorAll('a[href^="#"]')) a.onclick = e => {
+  e.preventDefault(); history.replaceState(null, '', a.hash);
+  document.querySelector(a.hash).scrollIntoView({ behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth', inline: 'start' });
+};
+</script>
+</body>
+</html>

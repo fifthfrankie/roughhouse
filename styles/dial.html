@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-style="dial">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Loft</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="dial.css">
+<script src="bench.js"></script>
+</head>
+<body>
+<nav class="menu" aria-label="Main. Use the arrow keys to turn the wheel."><ul data-c="wheel" data-demo="off"><li>Live</li><li>Shows</li><li>Record</li><li>People</li><li>Visit</li></ul></nav>
+<p class="mark fat" aria-hidden="true">Loft<small>94.2 FM</small></p>
+<main>
+  <section class="stop live" id="live" style="--bg:#e4122f;--ink:#ffe0ec">
+    <h1 data-c="squeeze"></h1>
+    <p id="now"></p>
+  </section>
+  <section class="stop shows" id="shows" style="--bg:#ffd23e;--ink:#3a0b6b;--accent:#3a0b6b" hidden>
+    <ul data-c="strings"></ul>
+    <p>Run your pointer down the lines. They're tuned.</p>
+  </section>
+  <section class="stop record" id="record" style="--bg:#0b5b46;--ink:#ffc4dd" hidden>
+    <div data-c="peel"><div class="sleeve">Slow<br>Boats<small>Ines Okafor. Six songs recorded in a lift shaft. Pull a corner.</small></div><div class="vinyl"><i></i></div></div>
+    <p>Our record of the week, played in full every night at ten.</p>
+  </section>
+  <section class="stop big" id="people" style="--bg:#ff8fbc;--ink:#5a0014" hidden>
+    <h2 class="fat">Nineteen neighbours, one desk, no adverts.</h2>
+    <p>Everyone on air lives within a mile of the mast. If you do too, come on a Thursday and we'll show you which button is which.</p>
+  </section>
+  <section class="stop big" id="visit" style="--bg:#2323c4;--ink:#c8ffd4" hidden>
+    <h2 class="fat">Top floor. The lift is honest but slow.</h2>
+    <p>Loft, 40 Tannery Street. Open from noon until the last record.<br><a href="tel:+441615550194">0161 555 0194</a> rings in the studio, on air.</p>
+    <p style="font-size:15px">Sample page. The station, its people and its shows are made up.</p>
+  </section>
+</main>
+<script type="module">
+import './start.js';
+const shows = [[0, 'Night bus', 'Theo and a kettle'], [6, 'First light', 'Marguerite Bell'], [10, 'Loud lunch', 'The Pereira twins'], [14, 'B sides', 'Old Kaz'], [18, 'Home time', 'Ines Okafor'], [22, 'Slow boats', 'One record, in full']];
+const hour = new Date().getHours(), i = shows.findLastIndex(s => s[0] <= hour), clock = h => `${String(h).padStart(2, '0')}:00`;
+document.querySelector('[data-c=squeeze]').innerHTML = shows[i][1].replace(' ', '<br>');
+document.getElementById('now').textContent = `On now, until ${clock(shows[(i + 1) % shows.length][0])}: ${shows[i][2]}.`;
+document.querySelector('[data-c=strings]').innerHTML = shows.map(s => `<li>${s[1]}<span>${clock(s[0])}</span></li>`).join('');
+
+const wheel = document.querySelector('[data-c=wheel]'), stops = [...document.querySelectorAll('.stop')], root = document.documentElement;
+// Start on the section named in the address: the wheel opens on its first item.
+const first = Math.max(0, stops.findIndex(s => '#' + s.id === location.hash));
+wheel.append(...[...wheel.children].slice(0, first));
+let at = null;
+function show(id, flood = true) {
+  const s = stops.find(x => x.id === id);
+  if (!s || s === at) return;
+  const old = at; at = s;
+  stops.forEach(x => { x.hidden = x !== s && x !== old; x.classList.remove('in'); x.style.zIndex = x === s ? 1 : 0; });
+  if (flood) s.classList.add('in');
+  setTimeout(() => { if (at === s && old) old.hidden = true; }, 800);
+  for (const v of ['--bg', '--ink']) root.style.setProperty(v, s.style.getPropertyValue(v));
+  history.replaceState(null, '', '#' + id);
+}
+show(stops[first].id, false);
+wheel.addEventListener('pick', e => show(e.detail.toLowerCase()));
+
+const words = () => [...wheel.querySelectorAll('.disc > b')];
+const turn = by => { for (let k = Math.abs(by); k--;) wheel.dispatchEvent(new KeyboardEvent('keydown', { key: by > 0 ? 'ArrowDown' : 'ArrowUp' })); };
+let down = null;
+wheel.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+wheel.addEventListener('click', e => { // tap a word to bring it round
+  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const all = words(), hit = all.indexOf(document.elementFromPoint(e.clientX, e.clientY)), on = all.findIndex(b => b.classList.contains('on'));
+  if (hit < 0) return;
+  const n = all.length; turn(((hit - on + n + n / 2 | 0) % n) - (n / 2 | 0));
+});
+let wait = 0;
+addEventListener('wheel', e => { // scrolling turns it one stop at a time
+  if (e.ctrlKey || e.target.closest('.stop')?.scrollHeight > innerHeight + 2 || Math.abs(e.deltaY) < 8 || performance.now() < wait) return;
+  wait = performance.now() + 450; turn(Math.sign(e.deltaY));
+}, { passive: true });
+</script>
+</body>
+</html>

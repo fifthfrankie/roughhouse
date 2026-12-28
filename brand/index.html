@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand | Roughhouse</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="../site/site.css">
+<style>
+main { overflow: hidden; }
+nav { display: flex; gap: 28px; padding: 12px 20px; }
+.hero { display: grid; place-items: center; min-height: 62vh; }
+#big { font-size: 13vw; }
+.say { margin: 0; padding: 0 20px 28px; font-size: clamp(24px, 3.6vw, 54px); font-weight: 800; line-height: 1.05; }
+h2 { margin: 0 0 14px; font-size: clamp(28px, 3.4vw, 50px); line-height: 1; font-weight: 900; }
+p { margin: 0 0 10px; max-width: 46ch; }
+.colours { display: flex; min-height: 300px; }
+.colours button { flex: var(--n) 1 0; min-width: 0; border: 0; padding: 20px; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; background: var(--c); color: var(--t); cursor: pointer; transition: flex-grow .5s cubic-bezier(.2, 1.7, .4, 1); }
+.colours button:is(:hover, :focus-visible) { flex-grow: calc(var(--n) + 3); } .colours button:focus-visible { outline-offset: -8px; }
+.colours b { font-size: clamp(20px, 2.6vw, 40px); font-weight: 900; line-height: 1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.pair > section { padding: 40px 20px 48px; }
+.plum { background: #35104f; color: #fff; }
+.icons { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+.widths { font-weight: 900; font-size: clamp(32px, 5vw, 76px); line-height: 1; margin: 0 0 20px; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 10px 16px 10px 0; vertical-align: top; } th { font-weight: 900; } td + td { opacity: .8; }
+@media (max-width: 800px) { .pair { grid-template-columns: 1fr; } .colours { flex-direction: column; min-height: 520px; } }
+</style>
+</head>
+<body>
+<nav><a class="link" href="../">Components</a><a class="link" href="../styles/">Page styles</a></nav>
+<main>
+  <div class="hero"><h1 style="margin:0;font-size:inherit"><a id="big" href="../" aria-label="Roughhouse, all components"></a></h1></div>
+  <p class="say" style="max-width:none">Web components you can grab, rip and throw.</p>
+  <div class="colours">
+    <button type="button" style="--n:6;--c:#ffd92e;--t:#35104f" data-hex="#ffd92e"><b>Mat</b><span>#ffd92e, the ground</span></button>
+    <button type="button" style="--n:3;--c:#35104f;--t:#fff" data-hex="#35104f"><b>Bruise</b><span>#35104f, all text</span></button>
+    <button type="button" style="--n:1.6;--c:#e3125c;--t:#fff" data-hex="#e3125c"><b>Slap</b><span>#e3125c, the hit</span></button>
+  </div>
+  <div class="pair">
+    <section>
+      <h2>Two h's, heads together</h2>
+      <div class="icons"><img src="icon.svg" width="200" height="200" alt="Roughhouse icon"><img src="icon.svg" width="64" height="64" alt=""><img src="icon.svg" width="32" height="32" alt=""></div>
+      <p>The name crashes in the middle, so its letters get narrower towards the hit. Where it can move, drag one half away and let go.</p>
+      <p>Keep both halves on yellow, or print the whole name in one colour. Never straighten it, outline it or add a shadow.</p>
+    </section>
+    <section class="plum">
+      <p class="widths"><span style="font-stretch:150%">Loud</span> <span style="font-stretch:100%">Normal</span> <span style="font-stretch:50%">Squashed</span></p>
+      <h2>One font, pushed around</h2>
+      <p>Anybody, weight 500 to read and 900 to shout. Emphasis comes from changing its width, not from a second font.</p>
+    </section>
+  </div>
+  <div class="pair">
+    <section class="plum">
+      <h2>How it talks</h2>
+      <table><tr><th>Say</th><th>Not</th></tr>
+      <tr><td>Rip off the stub</td><td>Interactive ticket component</td></tr>
+      <tr><td>Skip it if the text is long</td><td>Best suited to concise copy</td></tr>
+      <tr><td>Two on a page, at most</td><td>Use sparingly for maximum impact</td></tr></table>
+    </section>
+    <section>
+      <h2>What gets in</h2>
+      <p>1. You can do something to it with your hands.</p>
+      <p>2. It acts like a real thing: it has weight, it pushes back.</p>
+      <p>3. It says when not to use it.</p>
+      <p>4. The brand stays at home. On a real site, a component wears that site's font and colours.</p>
+    </section>
+  </div>
+</main>
+<script type="module">
+import logo from '../site/logo.js';
+await document.fonts.load('900 20px Anybody');
+logo(document.getElementById('big'));
+for (const b of document.querySelectorAll('[data-hex]')) b.onclick = async () => {
+  const s = b.querySelector('span'), was = s.dataset.was ??= s.textContent;
+  try { await navigator.clipboard.writeText(b.dataset.hex); s.textContent = 'Copied'; } catch { s.textContent = b.dataset.hex; }
+  setTimeout(() => { s.textContent = was; }, 1500);
+};
+</script>
+</body>
+</html>
