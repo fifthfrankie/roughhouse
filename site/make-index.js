@@ -8,14 +8,14 @@ if (missing.length) throw new Error('No file in c/ for: ' + missing.map(c => c.i
 writeFileSync(new URL('../c/index.md', import.meta.url), `# Roughhouse: ${all.length} animated components
 
 Choose with the table, then use only that component's recipe. Do not open the .js files.
-File paths start at the folder that holds c/. While the gallery runs, that is http://localhost:4321/
+Paths start at the folder that holds c/. While the gallery runs locally, that is http://localhost:4321/ (or whatever address \`npm start\` prints).
 Skip a component if its "not when" applies. No more than two on a page.
 
 | id | job | good for | not when |
 |---|---|---|---|
 ${all.map(c => `| ${c.id} | ${c.job} | ${c.use} | ${c.skip} |`).join('\n')}
 
-## House rules
+## Rules
 
 ${rules}
 

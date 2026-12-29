@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 4321 --bind 127.0.0.1",
+    "start": "python3 serve.py 4321",
     "index": "node site/make-index.js"
   }
 }

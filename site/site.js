@@ -1,10 +1,14 @@
 import { calm } from '../c/play.js';
-import logo from './logo.js';
-import { all, recipe, rules } from './catalog.js';
+import { all, brands, recipe, rules, reset } from './catalog.js';
 
-const app = document.getElementById('app'), root = document.documentElement;
+const app = document.getElementById('app'), root = document.documentElement, told = document.getElementById('say');
 const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+const jobs = ['', ...new Set(all.map(c => c.job))];
+const start = new URLSearchParams(location.search);
 let stops = [], filter = { job: '', words: '' };
+// Filters can be shared or bookmarked: ?job=Reveal&q=peel
+if (jobs.includes(start.get('job') ?? '')) filter.job = start.get('job') ?? '';
+filter.words = start.get('q') ?? '';
 
 const paint = (el, c) => {
   const [bg, ink, accent] = c.colors;
@@ -22,12 +26,22 @@ function mount(stage, c) {
   return () => { dead = true; stop?.(); };
 }
 
+const brandsHtml = `<section class="brands" aria-labelledby="brands-h">
+<div class="brands-head"><h2 id="brands-h">Brands</h2><p>Whole pages built from these components.</p><a href="brands/">All brands</a></div>
+<div class="brand-row">${brands.map(b => `<a class="brand-card" href="brands/${b.id}.html" style="--c:${b.bg};--t:${b.ink}"><iframe src="brands/${b.id}.html" title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe><span><b>${b.name}</b>${b.line}</span></a>`).join('')}</div>
+</section>`;
+
+const wordsOf = c => `${c.name} ${c.verb} ${c.use} ${c.job} ${c.skip} ${c.find ?? ''}`.toLowerCase();
+
 function wall() {
   root.style.cssText = ''; document.title = 'Roughhouse';
   app.className = 'home';
-  app.innerHTML = `<div class="tools"><input id="find" type="search" placeholder="Find one" aria-label="Find a component">
-<div class="jobs" role="group" aria-label="What it is for">${['', ...new Set(all.map(c => c.job))].map(j => `<button type="button" data-job="${j}">${j || 'All ' + all.length}</button>`).join('')}</div>
-<button class="btn" id="choose" type="button">Copy: let my AI choose</button></div><p id="none" hidden>Nothing matches. Try a shorter word.</p><div class="wall"></div>`;
+  app.innerHTML = `<div class="tools"><input id="find" type="search" placeholder="Find one, try hero" aria-label="Find a component">
+<div class="jobs" role="group" aria-label="What it is for">${jobs.map(j => { const n = j ? all.filter(c => c.job === j).length : all.length; return `<button type="button" data-job="${j}" aria-label="${j || 'All'}, ${n} components">${j || 'All'} <span class="n">${n}</span></button>`; }).join('')}</div>
+<button class="btn" id="choose" type="button">Copy: let my AI choose</button></div>
+<p id="count" role="status"></p>
+${brandsHtml}
+<p id="none" hidden>Nothing matches. <button class="btn" id="clear" type="button">Clear filters</button></p><div class="wall"></div>`;
   const grid = app.querySelector('.wall'), find = app.querySelector('#find');
   // Tiles start when they come near the screen; off-screen ones pause themselves.
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); stops.push(mount(e.target.firstChild, all.find(c => c.id === e.target.dataset.id))); } }), { rootMargin: '400px' });
@@ -41,18 +55,27 @@ function wall() {
   }));
   stops = [() => near.disconnect()];
   const sift = () => {
-    const q = filter.words.trim().toLowerCase();
+    const words = filter.words.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let left = 0;
     for (const t of grid.children) {
-      const c = all.find(x => x.id === t.dataset.id), ok = (!filter.job || c.job === filter.job) && `${c.name} ${c.verb} ${c.use} ${c.job}`.toLowerCase().includes(q);
+      const c = all.find(x => x.id === t.dataset.id), hay = wordsOf(c);
+      const ok = (!filter.job || c.job === filter.job) && words.every(w => hay.includes(w));
       t.hidden = !ok; left += ok;
     }
     app.querySelector('#none').hidden = left > 0;
+    app.querySelector('#count').textContent = filter.job || words.length ? `Showing ${left} of ${all.length}` : `All ${all.length} components, live`;
     app.querySelectorAll('[data-job]').forEach(b => { b.ariaPressed = String(b.dataset.job === filter.job); });
+    const p = new URLSearchParams();
+    if (filter.job) p.set('job', filter.job);
+    if (filter.words.trim()) p.set('q', filter.words.trim());
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   };
   find.value = filter.words;
   find.oninput = () => { filter.words = find.value; sift(); };
-  app.querySelector('.jobs').onclick = e => { if (e.target.dataset.job !== undefined) { filter.job = e.target.dataset.job; sift(); } };
+  find.onkeydown = e => { if (e.key === 'Escape' && find.value) { find.value = ''; filter.words = ''; sift(); e.preventDefault(); } };
+  app.querySelector('.jobs').onclick = e => { if (e.target.closest('[data-job]')) { filter.job = e.target.closest('[data-job]').dataset.job; sift(); } };
+  app.querySelector('#clear').onclick = () => { filter = { job: '', words: '' }; find.value = ''; sift(); find.focus(); };
   copyFrom(app.querySelector('#choose'), () => `Read ${base}c/index.md. It lists ${all.length} animated components, each with when to use it and when not to.
 Pick at most two that suit: <page or section>
 Tell me which and why, then add them the way the file says.`);
@@ -76,18 +99,19 @@ ${rules}
 Good for ${c.use}. Tell me instead of adding it if ${c.skip}.`;
 
 function one(c) {
-  root.style.cssText = ''; paint(root, c); root.style.setProperty('--hit', 'currentColor'); if (c.dark) root.style.setProperty('--ink', c.dark);
+  root.style.cssText = ''; paint(root, c); if (c.dark) root.style.setProperty('--ink', c.dark);
   document.title = `${c.name} | Roughhouse`;
   app.className = 'one';
   const i = all.indexOf(c), next = all[(i + 1) % all.length], prev = all.at(i - 1);
+  const used = brands.filter(b => b.uses.includes(c.id));
   app.innerHTML = `<div class="stage"></div>
 <section class="info">
-  <div><h1>${c.name}</h1><p><b>${c.verb}.</b></p><p>Good for ${c.use}.</p><p>Skip it if ${c.skip}.</p></div>
-  <div><h2>Change it</h2><div class="controls"></div>
-    <h2>Give it to your AI</h2><pre></pre><button class="btn" type="button">Copy prompt</button>
+  <div><h1 tabindex="-1">${c.name}</h1><p><b>${c.verb}.</b></p><p>Good for ${c.use}.</p><p>Skip it if ${c.skip}.</p>${used.length ? `<p class="used">Used in: ${used.map(b => `<a href="brands/${b.id}.html">${b.name}</a>`).join(', ')}</p>` : ''}</div>
+  <div><div class="sub"><h2>Change it</h2><button class="btn reset" type="button">Reset</button></div><div class="controls"></div>
+    <h2>Give it to your AI</h2><pre></pre><button class="btn copy" type="button">Copy prompt</button>
     <nav class="next" aria-label="Other components"><a href="#${prev.id}">Back to ${prev.name}</a><a href="#${next.id}">Next: ${next.name}</a></nav></div>
 </section>`;
-  const stage = app.querySelector('.stage'), pre = app.querySelector('pre'), copy = app.querySelector('.btn');
+  const stage = app.querySelector('.stage'), pre = app.querySelector('pre'), copy = app.querySelector('.copy');
   const draw = () => {
     stops.forEach(f => f());
     paint(stage, c);
@@ -112,15 +136,23 @@ function one(c) {
     return label;
   }));
   copyFrom(copy, () => pre.textContent, pre);
+  // Put the sample back the way it was when the page opened, then redraw the controls to match.
+  app.querySelector('.reset').onclick = () => { stops.forEach(f => f()); reset(c); one(c); app.querySelector('.reset').focus({ preventScroll: true }); told.textContent = `${c.name} reset to its original sample.`; };
   stops = [];
   draw();
 }
 
-let shown = null;
+let shown = null, lastOne = null, firstRun = true;
 function route() {
   const c = all.find(x => '#' + x.id === location.hash) ?? null;
   const stageOf = x => x && (app.className === 'one' ? app.querySelector('.stage') : app.querySelector(`[data-id=${x.id}]`));
-  const swap = () => { stops.forEach(f => f()); c ? one(c) : wall(); shown = c; scrollTo(0, c ? 0 : back); };
+  const swap = () => {
+    stops.forEach(f => f()); c ? one(c) : wall(); shown = c; scrollTo(0, c ? 0 : back);
+    // Say where we are and put keyboard focus there, so the hash change is not a silent swap.
+    const first = firstRun; firstRun = false;
+    if (c && !first) { lastOne = c.id; app.querySelector('h1')?.focus({ preventScroll: true }); told.textContent = `${c.name} component: ${c.verb}.`; }
+    if (!c && !first) { const cap = (lastOne && app.querySelector(`[data-id="${lastOne}"]:not([hidden]) .cap`)) || app.querySelector('.tile:not([hidden]) .cap'); cap?.focus({ preventScroll: true }); told.textContent = `All ${all.length} components.`; }
+  };
   const hero = c ?? shown, wasOne = !!shown;
   if (!wasOne) back = scrollY;
   if (!document.startViewTransition || calm() || root.dataset.motion === 'off' || !app.children.length) return swap();
@@ -132,16 +164,27 @@ function route() {
 let back = 0;
 
 const motion = document.getElementById('motion'), less = matchMedia('(prefers-reduced-motion: reduce)');
-// This is a test bench for motion, so it starts on even if the computer asks for less, and says so.
+// This is a test bench for motion, so it starts on even if the computer asks for less, and says so. A choice to stop it is remembered.
 const setMotion = on => {
   root.dataset.motion = on ? 'on' : 'off';
   motion.textContent = on ? 'Stop motion' : 'Start motion';
   document.getElementById('calm').hidden = !(on && less.matches);
 };
-motion.onclick = () => setMotion(root.dataset.motion !== 'on');
-setMotion(true);
+let saved = null; try { saved = localStorage.getItem('anim-motion'); } catch {}
+setMotion(saved !== 'off');
+motion.onclick = () => { const on = root.dataset.motion !== 'on'; setMotion(on); try { localStorage.setItem('anim-motion', on ? 'on' : 'off'); } catch {} };
 
-logo(document.getElementById('logo'), { pin: true });
+// Press / on the gallery to jump to the search box.
+addEventListener('keydown', e => {
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const find = document.getElementById('find');
+  if (!find) return;
+  const t = e.target;
+  if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  e.preventDefault(); find.focus(); find.select();
+});
+
+document.getElementById('logo').innerHTML = [...'Roughhouse'].map((ch, i) => `<i style="--i:${i}" aria-hidden="true">${ch}</i>`).join('');
 await document.fonts.load('900 20px Anybody');
 addEventListener('hashchange', route);
 route();

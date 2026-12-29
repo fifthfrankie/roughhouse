@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Local dev server: plain `python3 -m http.server`, but tells the browser not to cache,
+so an edit shows up on a normal reload. Usage: python3 serve.py [port]"""
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
+
+port = int(sys.argv[1]) if len(sys.argv) > 1 else 4321
+print(f'Roughhouse is at http://localhost:{port}/  (Ctrl+C to stop)', flush=True)
+try:
+    ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+except KeyboardInterrupt:
+    pass

@@ -1,7 +1,7 @@
 # Roughhouse: 24 animated components
 
 Choose with the table, then use only that component's recipe. Do not open the .js files.
-File paths start at the folder that holds c/. While the gallery runs, that is http://localhost:4321/
+Paths start at the folder that holds c/. While the gallery runs locally, that is http://localhost:4321/ (or whatever address `npm start` prints).
 Skip a component if its "not when" applies. No more than two on a page.
 
 | id | job | good for | not when |
@@ -31,7 +31,7 @@ Skip a component if its "not when" applies. No more than two on a page.
 | jelly | Action | the one button that matters most on a page | there are several buttons in a row |
 | tightrope | Choose | picking a rough number, such as a budget or a group size | people must enter an exact number |
 
-## House rules
+## Rules
 
 Call stop() when the element is removed. Give the element a size.
 Font and text colour come from the page. Set --accent and --bg on the element to the site's own colours.
