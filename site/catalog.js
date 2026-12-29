@@ -39,7 +39,7 @@ export const all = [
     text: { front: 'Peel / me', under: 'Oh, / hi' }, opts: { back: '#fffaf0', restick: 2 },
     controls: [text('front', 'On top'), text('under', 'Underneath'), { key: 'back', label: 'Back of the sticker', type: 'color' }, range('restick', 'Seconds before it returns', .5, 6, .1)],
     html: s => `<div class="front">${lines(s.front)}</div><div class="behind">${lines(s.under)}</div>` },
-  { id: 'tear', name: 'Tear', verb: 'Rip off the stub', job: 'Action', w: 500, colors: ['#3b1fa8', '#1a0d4f', '#ffe14d'],
+  { id: 'tear', find: 'ticket stub rip perforation admit event', name: 'Tear', verb: 'Rip off the stub', job: 'Action', w: 500, colors: ['#3b1fa8', '#1a0d4f', '#ffe14d'],
     use: 'one main action, such as claiming a ticket or a code', skip: 'people repeat the action often',
     text: { title: 'Night train', note: 'Platform 4, 23:10', stub: 'Admit one' }, opts: { tooth: 9, again: 1.3 },
     controls: [text('title', 'Title'), text('note', 'Small print'), text('stub', 'Stub'), range('tooth', 'Raggedness', 3, 18), range('again', 'Seconds until a new ticket', 1, 5, .1)],
@@ -129,11 +129,26 @@ export const all = [
     text: { label: 'Guests', min: 1, max: 60, value: 24 }, opts: { sag: .5, prefix: '', suffix: '' },
     controls: [text('label', 'Label'), range('max', 'Highest number', 5, 500, 5), range('sag', 'Slack', 0, 1, .05), text('prefix', 'Before the number'), text('suffix', 'After the number')],
     html: s => `<input type="range" aria-label="${esc(s.label)}" min="${s.min}" max="${s.max}" value="${Math.min(s.value, s.max)}">` },
+  { id: 'scratch', find: 'foil reveal prize code coupon win uncover hidden', name: 'Scratch', verb: 'Scratch the foil off', job: 'Reveal', w: 430, colors: ['#20303d', '#f6f1e4', '#ffcf5c'],
+    use: 'a code, prize or surprise people should uncover themselves', skip: 'the message must be read straight away, or the nearest finger is not a pointer',
+    text: { words: '10% / off' }, opts: { brush: 46, again: 4 },
+    controls: [text('words', 'Under the foil, / for a new line'), range('brush', 'Brush size', 16, 90), range('again', 'Seconds before a new foil', 1, 10, .5)],
+    html: s => `<div>${lines(s.words)}</div>` },
+  { id: 'stamp', find: 'approve confirmed booked sold seal mark rubber ink', name: 'Stamp', verb: 'Stamp it down', job: 'Action', w: 430, colors: ['#f5efe2', '#1f2a33', '#c8322b'],
+    use: 'confirming one action, such as booking, sending or approving', skip: 'the action can be undone, or happens again and again',
+    text: { words: 'Booked' }, opts: { again: 3, sound: false },
+    controls: [text('words', 'Words on the stamp'), range('again', 'Seconds the ink stays', .5, 8, .5), sound],
+    html: s => `<button type="button">${esc(s.words)}</button>` },
+  { id: 'deck', find: 'cards swipe stack carousel slides testimonial flip shuffle', name: 'Deck', verb: 'Flick the cards', job: 'Reveal', w: 430, colors: ['#f3e8d8', '#231a12', '#d9542b'],
+    use: 'a short stack of cards, such as steps, tips or testimonials, read one at a time', skip: 'there are more than about 8 cards, or people need to compare them side by side',
+    text: { words: 'Pick a card, Read it twice, Pass it on, Start again' }, opts: { tilt: 4 },
+    controls: [text('words', 'Cards, split by commas'), range('tilt', 'Fan tilt', 0, 12, .5)],
+    tag: 'ul', html: items },
 ];
 
 
 
-const order = 'slice wheel squeeze flipdots cloth peel keys sand zip tear marbles iris strings cradle cord domino puddle dice balance bubblewrap map fridge jelly tightrope'.split(' ');
+const order = 'slice wheel squeeze flipdots cloth peel keys sand zip tear marbles iris strings cradle cord domino puddle dice balance bubblewrap map fridge jelly tightrope scratch stamp deck'.split(' ');
 all.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
 /** Whole brands built from the components. Each entry is a page in brands/. */
