@@ -1,4 +1,4 @@
-# Roughhouse: 24 animated components
+# Roughhouse: 27 animated components
 
 Choose with the table, then use only that component's recipe. Do not open the .js files.
 Paths start at the folder that holds c/. While the gallery runs locally, that is http://localhost:4321/ (or whatever address `npm start` prints).
@@ -30,6 +30,9 @@ Skip a component if its "not when" applies. No more than two on a page.
 | fridge | Headline | a playful headline or a page-not-found message | the text is over about 20 letters |
 | jelly | Action | the one button that matters most on a page | there are several buttons in a row |
 | tightrope | Choose | picking a rough number, such as a budget or a group size | people must enter an exact number |
+| scratch | Reveal | a code, prize or surprise people should uncover themselves | the message must be read straight away, or the nearest finger is not a pointer |
+| stamp | Action | confirming one action, such as booking, sending or approving | the action can be undone, or happens again and again |
+| deck | Reveal | a short stack of cards, such as steps, tips or testimonials, read one at a time | there are more than about 8 cards, or people need to compare them side by side |
 
 ## Rules
 
@@ -158,3 +161,18 @@ Start: import jelly from './jelly.js'; const stop = jelly(element, {"wobble":1})
 Copy c/tightrope.js and c/play.js into the project, side by side, unchanged.
 Markup: <div><input type="range" aria-label="Guests" min="1" max="60" value="24"></div>
 Start: import tightrope from './tightrope.js'; const stop = tightrope(element, {"sag":0.5,"prefix":"","suffix":""});
+
+### scratch
+Copy c/scratch.js and c/play.js into the project, side by side, unchanged.
+Markup: <div><div>10%<br>off</div></div>
+Start: import scratch from './scratch.js'; const stop = scratch(element, {"brush":46,"again":4});
+
+### stamp
+Copy c/stamp.js and c/play.js into the project, side by side, unchanged.
+Markup: <div><button type="button">Booked</button></div>
+Start: import stamp from './stamp.js'; const stop = stamp(element, {"again":3,"sound":false});
+
+### deck
+Copy c/deck.js and c/play.js into the project, side by side, unchanged.
+Markup: <ul><li>Pick a card</li><li>Read it twice</li><li>Pass it on</li><li>Start again</li></ul>
+Start: import deck from './deck.js'; const stop = deck(element, {"tilt":4});
