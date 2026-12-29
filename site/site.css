@@ -29,6 +29,13 @@ header { display: flex; align-items: center; gap: 12px 28px; padding: 12px 20px;
 #none { padding: 40px 20px; font-size: 24px; font-weight: 700; margin: 0; }
 #none .btn { margin-left: 10px; font-size: 16px; }
 
+/* Grouped by category, like a component library. */
+.library { display: grid; gap: 28px; padding-bottom: 28px; }
+.group[hidden] { display: none; }
+.group-head { display: flex; align-items: baseline; gap: 10px; padding: 0 20px 10px; }
+.group-head h2 { margin: 0; font-size: clamp(28px, 4vw, 52px); line-height: 1; font-weight: 900; font-stretch: 85%; }
+.group-n { font-size: 15px; font-weight: 700; opacity: .65; }
+
 /* Brands: whole pages the components were built for, on the gallery's front page. */
 .brands { padding: 0 20px 18px; }
 .brands-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 10px; }
@@ -62,6 +69,7 @@ header { display: flex; align-items: center; gap: 12px 28px; padding: 12px 20px;
 .info h1:focus { outline: none; }
 .info p { margin: 0 0 8px; max-width: 52ch; }
 .info h2 { font-size: 20px; margin: 0 0 12px; }
+.eyebrow { margin: 0 0 8px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .72; }
 .sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .sub h2 { margin: 0; }
 .reset { min-height: 36px; padding: 4px 12px; font-size: 14px; }

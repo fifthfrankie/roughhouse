@@ -4,35 +4,37 @@ Choose with the table, then use only that component's recipe. Do not open the .j
 Paths start at the folder that holds c/. While the gallery runs locally, that is http://localhost:4321/ (or whatever address `npm start` prints).
 Skip a component if its "not when" applies. No more than two on a page.
 
-| id | job | good for | not when |
+Categories (like a component library): Headlines, Controls, Reveals, Lists & data.
+
+| id | category | good for | not when |
 |---|---|---|---|
-| slice | Headline | one big headline or image people should not scroll past | the text is long, or the page already uses it once |
-| wheel | Choose | choosing one of 4 to 16 short options | people need to compare the options side by side |
-| squeeze | Headline | a short word or two that should fill a whole area | the words must be read quickly, or have more than about 8 letters a line |
-| flipdots | Headline | a few short words that take turns, such as a status or next stop | a word is over about 10 letters, or uses anything beyond A to Z and 0 to 9 |
-| cloth | Headline | one announcement, sale or event name | the space is small, or people need to copy the text |
-| peel | Reveal | a before and after, an offer or an answer to reveal | what is underneath is something everyone must see |
-| keys | Headline | a short phrase about typing, making or shortcuts | the phrase is over about 16 letters |
-| sand | Headline | one or two short words in a hero or on an empty page | the words must stay readable at every moment |
-| zip | Reveal | something new to unveil, such as a collection or a date | what is inside is something everyone must see |
-| tear | Action | one main action, such as claiming a ticket or a code | people repeat the action often |
-| marbles | List | 6 to 16 short tags, such as skills or topics | the order of the items matters |
-| iris | Reveal | a photo or line worth a closer look | people need to read the whole content at once |
-| strings | List | any list with dividers, such as a menu, a set list or opening hours | there are fewer than 3 rows |
-| cradle | List | 4 to 7 very short items, such as steps, years or numbers | an item is longer than about 5 letters |
-| cord | Action | a switch between two states, such as light and dark | there are more than two states |
-| domino | Headline | one word of 4 to 9 letters about causes, steps or momentum | the word is over about 10 letters |
-| puddle | Headline | a calm headline, or a wide band between two sections | the page already has another moving background |
-| dice | Choose | letting chance pick one of up to 6 short options | people should pick for themselves |
-| balance | Compare | two amounts in the same unit, where one outweighs the other | there are more than two amounts, or the units differ |
-| bubblewrap | Reveal | a small reward, a wait or an empty state | the message underneath is urgent |
-| map | List | 3 to 6 steps or places in a fixed order | a panel needs more than a few words |
-| fridge | Headline | a playful headline or a page-not-found message | the text is over about 20 letters |
-| jelly | Action | the one button that matters most on a page | there are several buttons in a row |
-| tightrope | Choose | picking a rough number, such as a budget or a group size | people must enter an exact number |
-| scratch | Reveal | a code, prize or surprise people should uncover themselves | the message must be read straight away, or the nearest finger is not a pointer |
-| stamp | Action | confirming one action, such as booking, sending or approving | the action can be undone, or happens again and again |
-| deck | Reveal | a short stack of cards, such as steps, tips or testimonials, read one at a time | there are more than about 8 cards, or people need to compare them side by side |
+| slice | Headlines | one big headline or image people should not scroll past | the text is long, or the page already uses it once |
+| wheel | Controls | choosing one of 4 to 16 short options | people need to compare the options side by side |
+| squeeze | Headlines | a short word or two that should fill a whole area | the words must be read quickly, or have more than about 8 letters a line |
+| flipdots | Headlines | a few short words that take turns, such as a status or next stop | a word is over about 10 letters, or uses anything beyond A to Z and 0 to 9 |
+| cloth | Headlines | one announcement, sale or event name | the space is small, or people need to copy the text |
+| peel | Reveals | a before and after, an offer or an answer to reveal | what is underneath is something everyone must see |
+| keys | Headlines | a short phrase about typing, making or shortcuts | the phrase is over about 16 letters |
+| sand | Headlines | one or two short words in a hero or on an empty page | the words must stay readable at every moment |
+| zip | Reveals | something new to unveil, such as a collection or a date | what is inside is something everyone must see |
+| tear | Controls | one main action, such as claiming a ticket or a code | people repeat the action often |
+| marbles | Lists & data | 6 to 16 short tags, such as skills or topics | the order of the items matters |
+| iris | Reveals | a photo or line worth a closer look | people need to read the whole content at once |
+| strings | Lists & data | any list with dividers, such as a menu, a set list or opening hours | there are fewer than 3 rows |
+| cradle | Lists & data | 4 to 7 very short items, such as steps, years or numbers | an item is longer than about 5 letters |
+| cord | Controls | a switch between two states, such as light and dark | there are more than two states |
+| domino | Headlines | one word of 4 to 9 letters about causes, steps or momentum | the word is over about 10 letters |
+| puddle | Headlines | a calm headline, or a wide band between two sections | the page already has another moving background |
+| dice | Controls | letting chance pick one of up to 6 short options | people should pick for themselves |
+| balance | Lists & data | two amounts in the same unit, where one outweighs the other | there are more than two amounts, or the units differ |
+| bubblewrap | Reveals | a small reward, a wait or an empty state | the message underneath is urgent |
+| map | Lists & data | 3 to 6 steps or places in a fixed order | a panel needs more than a few words |
+| fridge | Headlines | a playful headline or a page-not-found message | the text is over about 20 letters |
+| jelly | Controls | the one button that matters most on a page | there are several buttons in a row |
+| tightrope | Controls | picking a rough number, such as a budget or a group size | people must enter an exact number |
+| scratch | Reveals | a code, prize or surprise people should uncover themselves | the message must be read straight away, or the nearest finger is not a pointer |
+| stamp | Controls | confirming one action, such as booking, sending or approving | the action can be undone, or happens again and again |
+| deck | Reveals | a short stack of cards, such as steps, tips or testimonials, read one at a time | there are more than about 8 cards, or people need to compare them side by side |
 
 ## Rules
 
