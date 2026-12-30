@@ -1,7 +1,9 @@
 {
   "name": "roughhouse",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Web components you can grab, rip and throw. Made for AI to pick and place.",
+  "license": "MIT",
+  "repository": "github:fifthfrankie/roughhouse",
   "private": true,
   "type": "module",
   "scripts": {

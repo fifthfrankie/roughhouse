@@ -13,7 +13,9 @@ Two goals, in this order:
 
 It started as a personal experiment, prompted by reactbits.dev. In scope: components, the index, the gallery, brands. Out of scope so far: an npm package, a framework wrapper, an MCP server, accounts, a hosted service. One readable file did the job of an MCP server.
 
-## Status: v0.1.0
+## Status: v0.1.1, the first public release
+
+The `v0.1.0` tag is an earlier private snapshot with 24 components. It has no GitHub release.
 
 - 27 components, all passing `npm test` in Chromium. Safari and Firefox are unchecked.
 - Three brands with one home page each: Hull, Darn, Dial.

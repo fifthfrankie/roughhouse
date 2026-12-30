@@ -174,7 +174,7 @@ The gallery is static files with relative links, so any static host can serve th
 
 ## Licence and credits
 
-No licence has been chosen yet.
+The code is under the [MIT licence](LICENSE): use it, change it and ship it, as long as you keep the notice.
 
 The fonts are not covered by that. They are under the SIL Open Font License 1.1, kept next to them in [`site/anybody-LICENSE.txt`](site/anybody-LICENSE.txt) and [`brands/fonts/LICENSES.txt`](brands/fonts/LICENSES.txt): Anybody, Big Shoulders Stencil, Overpass, Bagel Fat One, Karla, Rozha One and Hanken Grotesk.
 
