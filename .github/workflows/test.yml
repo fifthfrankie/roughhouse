@@ -1,0 +1,10 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest # has Node, Python 3 and Chrome
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test

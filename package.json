@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "python3 serve.py 4321",
-    "index": "node site/make-index.js"
+    "index": "node site/make-index.js",
+    "test": "node test/run.js"
   }
 }

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-motion="on">
+<head>
+<meta charset="utf-8">
+<title>Self-check | Roughhouse</title>
+<link rel="icon" href="data:,">
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 20px; }
+#stage { display: grid; } /* all on one spot, because components sleep while off screen */
+#stage > * { grid-area: 1 / 1; width: 400px; height: 300px; --bg: #fff; --accent: #c33; font: 700 40px/1 sans-serif; }
+</style>
+</head>
+<body>
+<h1>Self-check</h1>
+<p>Runs every component in this browser: does it start, move by itself, report only what a visitor does, and clean up after itself?</p>
+<pre id="log">Running, about 10 seconds...</pre>
+<div id="stage"></div>
+<script type="module">
+import { all, brands } from '../site/catalog.js';
+import { half, area } from '../c/play.js';
+
+const log = document.getElementById('log'), stage = document.getElementById('stage'), fails = [];
+const check = (ok, what) => { if (!ok) fails.push(what); };
+const wait = ms => new Promise(f => setTimeout(f, ms));
+addEventListener('error', e => fails.push(`error: ${e.message}`));
+addEventListener('unhandledrejection', e => fails.push(`rejected: ${e.reason}`));
+
+// What a visitor does to make each component report. Keyboard and plain clicks, so this also covers use without dragging.
+const key = k => el => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+const click = el => el.querySelector('button').click();
+const act = {
+  wheel: key('ArrowDown'), dice: key('Enter'), deck: key('ArrowRight'), scratch: key('Enter'), tear: click, stamp: click, cord: click,
+  bubblewrap: el => {
+    for (let y = 10; y < 300; y += 14) for (let x = 6; x < 400; x += 14) {
+      const b = el.getBoundingClientRect();
+      try { el.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + x, clientY: b.top + y, bubbles: true })); } catch {}
+    }
+  },
+};
+// Synthetic pointers cannot be captured.
+Element.prototype.setPointerCapture = () => {};
+
+const look = el => el.outerHTML + [...el.querySelectorAll('canvas')].map(c => c.toDataURL()).join();
+
+async function run(c) {
+  const el = document.createElement(c.tag ?? 'div'), heard = [];
+  el.innerHTML = c.html(c.text);
+  stage.append(el);
+  const before = el.outerHTML;
+  if (c.fires) el.addEventListener(c.fires[0], e => heard.push(e.detail));
+  const start = (await import(`../c/${c.id}.js`)).default;
+
+  let stop = start(el, { ...c.opts });
+  await wait(300);
+  const first = look(el), looks = new Set();
+  for (let i = 0; i < 12; i++) { await wait(300); looks.add(look(el)); }
+  looks.delete(first);
+  if (c.id !== 'puddle') check(looks.size, `${c.id}: did not move by itself`); // puddle is WebGL, whose pixels cannot be read back here
+  check(!heard.length, `${c.id}: reported "${c.fires?.[0]}" although nobody touched it`);
+  stop();
+  check(el.outerHTML === before, `${c.id}: stop() left something behind`);
+
+  if (c.fires) {
+    check(act[c.id], `${c.id}: no test action for its event`);
+    el.dataset.demo = 'off'; // so only the action below can cause it
+    stop = start(el, { ...c.opts });
+    await wait(300);
+    act[c.id]?.(el);
+    await wait(2500);
+    check(heard.length === 1, `${c.id}: "${c.fires[0]}" fired ${heard.length} times after one action`);
+    check((heard[0] != null) === !!c.fires[1], `${c.id}: event.detail is ${heard[0]}, but the catalog says ${c.fires[1] ?? 'none'}`);
+    stop();
+  }
+  el.remove();
+}
+
+const square = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }];
+check(area(square) === 100 && area(half(square, { x: 5, y: 0 }, { x: 1, y: 0 })) === 50, 'half() does not cut a square in two');
+for (const b of brands) for (const id of b.uses) check(all.some(c => c.id === id), `brand ${b.id} uses unknown component ${id}`);
+
+await Promise.all(all.map(run));
+log.textContent = fails.length ? `FAILED\n${fails.join('\n')}` : `PASSED: ${all.length} components`;
+// npm test listens on this port for the verdict.
+const port = new URLSearchParams(location.search).get('report');
+if (port) fetch(`http://localhost:${Number(port)}/`, { method: 'POST', mode: 'no-cors', body: log.textContent });
+</script>
+</body>
+</html>
