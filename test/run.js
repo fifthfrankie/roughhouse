@@ -30,5 +30,5 @@ try {
 } catch (e) { console.error(e.message); process.exitCode = 1; }
 clearTimeout(timer); site.kill();
 if (browser) { browser.kill(); await new Promise(f => browser.once('exit', f)); }
-rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+try { rmSync(profile, { recursive: true, force: true }); } catch {} // Chrome may still be writing; the system clears its temp folder
 process.exit();
