@@ -37,12 +37,12 @@ export default function dice(el, { sound = false } = {}) {
   r.on('pointerup', end); r.on('pointercancel', end);
   r.on('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toss(); } });
   r.loop((t, dt) => {
-    if (r.idle(2) && t > nextShow) { nextShow = t + 3.4; toss(); }
+    if (told && !held && r.idle(2) && t > nextShow) { nextShow = t + 3.4; toss(); }
     if (goal && !held) {
       vx += ((goal.x - x) * 42 - vx * 7.5) * dt; vy += ((goal.y - y) * 42 - vy * 7.5) * dt;
       if (calm()) { x = goal.x; y = goal.y; vx = vy = vu = 0; }
       x += vx * dt; y += vy * dt;
-      if (!told && Math.abs(goal.x - x) + Math.abs(goal.y - y) < 1 && Math.abs(vx) + Math.abs(vy) < 20) { told = true; el.dispatchEvent(new CustomEvent('roll', { bubbles: true, detail: items[goal.i].textContent.trim() })); }
+      if (!told && Math.abs(goal.x - x) + Math.abs(goal.y - y) < 1 && Math.abs(vx) + Math.abs(vy) < 20) { told = true; r.fire('roll', items[goal.i].textContent.trim()); }
     }
     vu -= H * 9 * dt; up += vu * dt;
     if (up < 0) { up = 0; if (vu < -H * .5) { if (sound) knock(320, .4, .07); vu *= -.42; } else vu = 0; }

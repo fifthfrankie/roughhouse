@@ -32,13 +32,14 @@ Categories (like a component library): Headlines, Controls, Reveals, Lists & dat
 | fridge | Headlines | a playful headline or a page-not-found message | the text is over about 20 letters |
 | jelly | Controls | the one button that matters most on a page | there are several buttons in a row |
 | tightrope | Controls | picking a rough number, such as a budget or a group size | people must enter an exact number |
-| scratch | Reveals | a code, prize or surprise people should uncover themselves | the message must be read straight away, or the nearest finger is not a pointer |
+| scratch | Reveals | a code, prize or surprise people should uncover themselves | the message must be read straight away |
 | stamp | Controls | confirming one action, such as booking, sending or approving | the action can be undone, or happens again and again |
 | deck | Reveals | a short stack of cards, such as steps, tips or testimonials, read one at a time | there are more than about 8 cards, or people need to compare them side by side |
 
 ## Rules
 
 Call stop() when the element is removed. Give the element a size.
+Left alone, a component plays by itself to show what it does. Put data-demo="off" on the element to prevent that, and always when the page acts on its event.
 Font and text colour come from the page. Set --accent and --bg on the element to the site's own colours.
 Use real words from the page, never the sample text.
 
@@ -53,6 +54,7 @@ Start: import slice from './slice.js'; const stop = slice(element, {"gap":16,"he
 Copy c/wheel.js and c/play.js into the project, side by side, unchanged.
 Markup: <ul><li>Ramen</li><li>Tacos</li><li>Pierogi</li><li>Dosa</li><li>Pho</li><li>Pizza</li><li>Laksa</li><li>Falafel</li></ul>
 Start: import wheel from './wheel.js'; const stop = wheel(element, {"friction":0.9});
+Event: 'pick' on the element, once the visitor has done it. event.detail is the chosen text.
 
 ### squeeze
 Copy c/squeeze.js and c/play.js into the project, side by side, unchanged.
@@ -93,6 +95,7 @@ Start: import zip from './zip.js'; const stop = zip(element, {"teeth":6});
 Copy c/tear.js and c/play.js into the project, side by side, unchanged.
 Markup: <div><div><strong>Night train</strong><span>Platform 4, 23:10</span></div><button type="button">Admit one</button></div>
 Start: import tear from './tear.js'; const stop = tear(element, {"tooth":9,"again":1.3});
+Event: 'tear' on the element, once the visitor has done it.
 
 ### marbles
 Copy c/marbles.js and c/play.js into the project, side by side, unchanged.
@@ -118,6 +121,7 @@ Start: import cradle from './cradle.js'; const stop = cradle(element, {"damping"
 Copy c/cord.js and c/play.js into the project, side by side, unchanged.
 Markup: <div><div>Good<br>night</div></div>
 Start: import cord from './cord.js'; const stop = cord(element, {"on":true,"sound":false});
+Event: 'toggle' on the element, once the visitor has done it. event.detail is true or false.
 
 ### domino
 Copy c/domino.js and c/play.js into the project, side by side, unchanged.
@@ -133,6 +137,7 @@ Start: import puddle from './puddle.js'; const stop = puddle(element, {"depth":1
 Copy c/dice.js and c/play.js into the project, side by side, unchanged.
 Markup: <ul><li>Cook</li><li>Order in</li><li>Eat out</li><li>Leftovers</li><li>Toast</li><li>Skip it</li></ul>
 Start: import dice from './dice.js'; const stop = dice(element, {"sound":false});
+Event: 'roll' on the element, once the visitor has done it. event.detail is the option it landed on.
 
 ### balance
 Copy c/balance.js and c/play.js into the project, side by side, unchanged.
@@ -143,6 +148,7 @@ Start: import balance from './balance.js'; const stop = balance(element, {"swing
 Copy c/bubblewrap.js and c/play.js into the project, side by side, unchanged.
 Markup: <div>All<br>gone</div>
 Start: import bubblewrap from './bubblewrap.js'; const stop = bubblewrap(element, {"size":52,"refill":1.5,"sound":false});
+Event: 'popped' on the element, once the visitor has done it.
 
 ### map
 Copy c/map.js and c/play.js into the project, side by side, unchanged.
@@ -168,13 +174,16 @@ Start: import tightrope from './tightrope.js'; const stop = tightrope(element, {
 Copy c/scratch.js and c/play.js into the project, side by side, unchanged.
 Markup: <div><div>10%<br>off</div></div>
 Start: import scratch from './scratch.js'; const stop = scratch(element, {"brush":46,"again":4});
+Event: 'scratch' on the element, once the visitor has done it.
 
 ### stamp
 Copy c/stamp.js and c/play.js into the project, side by side, unchanged.
 Markup: <div><button type="button">Booked</button></div>
 Start: import stamp from './stamp.js'; const stop = stamp(element, {"again":3,"sound":false});
+Event: 'stamp' on the element, once the visitor has done it.
 
 ### deck
 Copy c/deck.js and c/play.js into the project, side by side, unchanged.
 Markup: <ul><li>Pick a card</li><li>Read it twice</li><li>Pass it on</li><li>Start again</li></ul>
 Start: import deck from './deck.js'; const stop = deck(element, {"tilt":4});
+Event: 'deal' on the element, once the visitor has done it. event.detail is the text of the card now on top.

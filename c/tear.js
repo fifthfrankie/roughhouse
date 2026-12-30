@@ -10,10 +10,10 @@ export default function tear(el, { tooth = 9, again = 1.3 } = {}) {
   const r = rig(el);
   el.classList.add('tear');
   const main = el.children[0], stub = el.children[1];
-  let h = 1, w = 1, rip = 0, vr = 0, goal = 0, from = null, free = null, auto = false;
+  let h = 1, rip = 0, vr = 0, goal = 0, from = null, free = null, auto = false, far = 0;
   stub.style.marginLeft = -tooth + 'px';
   r.resize(() => {
-    h = el.clientHeight; w = stub.offsetWidth;
+    h = el.clientHeight;
     const W = main.offsetWidth, n = Math.round(h / tooth);
     const edge = Array.from({ length: n + 1 }, (_, i) => [i % 2 ? tooth : (i * 37 % 5) / 5 * tooth * .4, h * i / n]); // both halves share this ragged edge
     main.style.clipPath = `polygon(0 0,${edge.map(([x, y]) => `${W - tooth + x}px ${y}px`)},0 100%)`;
@@ -21,19 +21,20 @@ export default function tear(el, { tooth = 9, again = 1.3 } = {}) {
   });
   const done = () => {
     free = { x: 0, y: 0, a: .3, vx: 60, vy: -120, va: 1.4, t: 0, fall: !from };
-    el.dispatchEvent(new CustomEvent('tear', { bubbles: true }));
+    r.fire('tear');
   };
-  r.on('pointerdown', e => { if (!free) { from = { x: e.clientX, y: e.clientY }; auto = false; stub.setPointerCapture(e.pointerId); } }, stub);
+  r.on('pointerdown', e => { if (!free) { from = { x: e.clientX, y: e.clientY }; auto = false; far = 0; stub.setPointerCapture(e.pointerId); } }, stub);
   r.on('pointermove', e => {
     if (!from) return;
     const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    far = Math.max(far, Math.hypot(dx, dy));
     if (free) { free.vx = e.movementX * 40; free.vy = e.movementY * 40; free.x = dx - free.ox; free.y = dy - free.oy; free.va = free.vx * .002; }
     else goal = Math.min(1, Math.hypot(dx, dy) / (h * 1.1));
     if (!free && goal === 1) { done(); free.ox = dx; free.oy = dy; free.fall = false; }
   }, stub);
   const end = () => { from = null; if (free) free.fall = true; else goal = 0; };
   r.on('pointerup', end, stub); r.on('pointercancel', end, stub);
-  r.on('click', e => { if (!e.detail && !free) auto = true; }, stub); // keyboard: Enter or Space
+  r.on('click', e => { if (!free && (!e.detail || far < 6)) auto = true; }, stub); // a plain click, tap or key press rips it too
 
   r.loop((t, dt) => {
     if (!free) {

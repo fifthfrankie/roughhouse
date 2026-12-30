@@ -6,8 +6,6 @@ export async function start(el) {
   live.get(el)?.();
   const set = getComputedStyle(el).getPropertyValue(`--${id}`).trim();
   live.set(el, run(el, set ? JSON.parse(set) : {}));
-  // shortcut: an older c/play.js ignores data-demo="off", so look touched instead; delete this once every copy is updated
-  if (el.dataset.demo === 'off') { const hush = () => el.dispatchEvent(new Event('pointermove')); hush(); setInterval(hush, 1000); }
 }
 /** Give a running component new words. */
 export function say(el, text) {

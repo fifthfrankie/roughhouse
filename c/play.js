@@ -9,14 +9,21 @@ export const calm = () => {
 /** Everything a component starts on `el`, so stop() can undo all of it. */
 export function rig(el) {
   const off = new AbortController(), html = el.innerHTML, ends = [];
-  let touched = -1e9;
+  const mine = ['class', 'role', 'tabindex', 'aria-label', 'data-on', 'data-ink'].map(k => [k, el.getAttribute(k)]);
+  let touched = -1e9, showing = false;
   const r = {
     on: (type, fn, target = el) => target.addEventListener(type, fn, { signal: off.signal }),
+    /** Tells the page what the visitor did. Silent while the component is only showing itself off. */
+    fire: (type, detail) => { if (!showing) el.dispatchEvent(new CustomEvent(type, { bubbles: true, detail })); },
     /** Pointer position inside el. */
     at(e) { const b = el.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; },
     /** True when nobody has touched el for `s` seconds, so it may show itself off. data-demo="off" on el forbids it. */
-    idle: s => !calm() && el.dataset.demo !== 'off' && performance.now() - touched > s * 1000,
-    touch() { touched = performance.now(); },
+    idle(s) {
+      const yes = !calm() && el.dataset.demo !== 'off' && performance.now() - touched > s * 1000;
+      showing ||= yes;
+      return yes;
+    },
+    touch() { touched = performance.now(); showing = false; },
     /** Calls tick(time, delta) in seconds, only while el is on screen. */
     loop(tick) {
       let id, last;
@@ -27,9 +34,13 @@ export function rig(el) {
     },
     resize(fn) { const ro = new ResizeObserver(() => { if (el.clientWidth && el.clientHeight) fn(); }); // size 0 means hidden
        ro.observe(el); ends.push(() => ro.disconnect()); },
-    stop() { off.abort(); ends.forEach(f => f()); el.innerHTML = html; },
+    stop() {
+      off.abort(); ends.forEach(f => f()); el.innerHTML = html;
+      for (const [k, v] of mine) v === null ? el.removeAttribute(k) : el.setAttribute(k, v);
+    },
   };
-  for (const t of ['pointermove', 'pointerdown', 'keydown']) r.on(t, r.touch);
+  // Capture, so a touch counts before the component's own listeners run. Screen readers send only a click.
+  for (const t of ['pointermove', 'pointerdown', 'keydown', 'click']) el.addEventListener(t, r.touch, { signal: off.signal, capture: true });
   return r;
 }
 

@@ -45,7 +45,7 @@ export default function wheel(el, { friction = .9, spokes = 16 } = {}) {
   });
   r.loop((t, dt) => {
     if (!held) {
-      if (r.idle(3) && t > nextShow) { nextShow = t + 5; speed = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 4); settled = false; }
+      if (settled && r.idle(3) && t > nextShow) { nextShow = t + 5; speed = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 4); settled = false; }
       speed *= Math.exp(-friction * dt);
       if (Math.abs(speed) < 1) speed += ((Math.round(turn / step) * step - turn) * 120 - speed * 12) * dt;
       if (calm()) { turn = Math.round(turn / step) * step; speed = 0; }
@@ -62,7 +62,7 @@ export default function wheel(el, { friction = .9, spokes = 16 } = {}) {
       const a = i * step + turn, close = Math.max(0, Math.cos(a)) ** 14;
       b.style.transform = `rotate(${a}rad) translateX(${R + 52 + close * 8}px) scale(${.62 + .5 * close})`;
     });
-    if (!settled && !held && Math.abs(speed) < .02) { settled = true; el.dispatchEvent(new CustomEvent('pick', { bubbles: true, detail: words[on % words.length] })); }
+    if (!settled && !held && Math.abs(speed) < .02) { settled = true; r.fire('pick', words[on % words.length]); }
   });
   return r.stop;
 }

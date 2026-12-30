@@ -38,7 +38,7 @@ export default function deck(el, { tilt = 4 } = {}) {
       { transform: start, opacity: 1 },
       { transform: `translate(${dir * (W * .9 + cw)}px, ${from.y - 26}px) rotate(${dir * 24}deg)`, opacity: .9 },
     ], { duration: calm() ? 1 : 340, easing: 'cubic-bezier(.3, .7, .4, 1)' });
-    el.dispatchEvent(new CustomEvent('deal', { bubbles: true, detail: items[front].textContent.trim() }));
+    r.fire('deal', items[front].textContent.trim());
     anim.finished.then(() => {
       anim.cancel(); flying = null; draw();
     });
@@ -55,7 +55,7 @@ export default function deck(el, { tilt = 4 } = {}) {
   r.on('pointermove', e => {
     if (!held) return;
     const p = r.at(e), dx = p.x - held.x, dy = p.y - held.y, dt = Math.max((e.timeStamp - held.t) / 1000, .008);
-    if (dt) held.vx = held.vx * .6 + .4 * ((dx - held.dx) / dt);
+    held.vx = held.vx * .6 + .4 * ((dx - held.dx) / dt);
     held.t = e.timeStamp; held.dx = dx; held.dy = dy;
     if (Math.hypot(dx, dy) > 6) held.moved = true;
     if (held.moved) items[front].style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / cw * 16}deg)`;
@@ -76,7 +76,7 @@ export default function deck(el, { tilt = 4 } = {}) {
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fling(-1); }
   });
 
-  r.loop((t, dt) => {
+  r.loop(t => {
     if (flying === null && !held && r.idle(2.4) && t > nextShow) { nextShow = t + 2.9; fling(front % 2 ? 1 : -1); }
   });
   return r.stop;

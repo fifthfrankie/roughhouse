@@ -28,7 +28,7 @@ export default function jelly(el, { wobble = 1, points = 44 } = {}) {
   const drop = () => { held = null; };
   r.on('pointerup', drop, window); r.on('pointercancel', drop, window); r.on('pointerleave', () => { if (!held) hand = null; });
   r.on('pointermove', e => { if (held) { r.touch(); hand = r.at(e); } }, window);
-  button.addEventListener('click', e => { if (!e.detail) vs += 9; });
+  r.on('click', e => { if (!e.detail) vs += 9; }, button);
   r.loop((t, dt) => {
     if (r.idle(1.5) && t > nextShow) { nextShow = t + 1.7; const a = Math.random() * 6.3; poke(W / 2 + Math.cos(a) * W * .6, H / 2 + Math.sin(a) * H * .7, 620); vs += 4; }
     vs += (-squash * 260 - vs * 9) * dt; squash += vs * dt;

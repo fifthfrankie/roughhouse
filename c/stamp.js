@@ -15,21 +15,21 @@ export default function stamp(el, { again = 3, sound = false } = {}) {
   const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.setAttribute('aria-hidden', 'true');
   const mark = document.createElement('div'); mark.className = 'mark'; mark.textContent = button.textContent.trim();
   sheet.append(mark); el.insertBefore(sheet, button);
-  let inked = false, next = 0, nextShow = 0;
+  let inked = '', next = 0, nextShow = 0;
 
-  const unink = () => { inked = false; delete el.dataset.ink; };
-  const hit = () => {
-    if (inked) return;
-    inked = true; next = performance.now() / 1000 + again;
+  const unink = () => { inked = ''; delete el.dataset.ink; };
+  const hit = who => {
+    if (inked === 'visitor') return; // a visitor's press still counts over a demo mark
+    inked = who; next = performance.now() / 1000 + again;
     mark.style.transition = calm() ? 'none' : '';
     el.dataset.ink = '';
     if (sound) knock(130, .55, .13);
-    el.dispatchEvent(new CustomEvent('stamp', { bubbles: true }));
+    r.fire('stamp');
   };
-  r.on('click', hit, button);
-  r.loop((t, dt) => {
+  r.on('click', () => hit('visitor'), button);
+  r.loop(t => {
     if (inked && t > next) unink();
-    if (!inked && r.idle(2) && t > nextShow) { nextShow = t + again + 1.4; hit(); }
+    if (!inked && r.idle(2) && t > nextShow) { nextShow = t + again + 1.4; hit('demo'); }
   });
   return r.stop;
 }

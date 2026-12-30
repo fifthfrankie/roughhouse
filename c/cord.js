@@ -14,21 +14,21 @@ export default function cord(el, { on = true, sound = false } = {}) {
   el.classList.add('cord');
   el.insertAdjacentHTML('beforeend', `<div class="beam"></div><svg aria-hidden="true"><path fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="3"/><circle r="11" fill="currentColor"/></svg><button type="button" role="switch" aria-label="Light"></button>`);
   const [, beam, svg, knob] = el.children, [shade, line, bead] = svg.children;
-  let W = 1, H = 1, ps = [], seg = 1, hand = null, armed = false, nextShow = 0, tug = 0, swing = 0, vs = 0;
+  let W = 1, H = 1, ps = [], seg = 1, hand = null, far = 0, armed = false, nextShow = 0, tug = 0, swing = 0, vs = 0;
   const show = () => { el.dataset.on = on; knob.ariaChecked = String(on); };
-  const flip = () => { on = !on; show(); vs += 1.2; if (sound) knock(1500, .4, .04); el.dispatchEvent(new CustomEvent('toggle', { bubbles: true, detail: on })); };
+  const flip = () => { on = !on; show(); vs += 1.2; if (sound) knock(1500, .4, .04); r.fire('toggle', on); };
   show();
   r.resize(() => {
     W = el.clientWidth; H = el.clientHeight; seg = H * .36 / 11;
     ps = Array.from({ length: 12 }, (_, i) => { const x = W / 2 + H * .1, y = H * .2 + i * seg; return { x, y, px: x, py: y }; });
   });
-  r.on('pointerdown', e => { hand = r.at(e); armed = false; knob.setPointerCapture(e.pointerId); }, knob);
-  r.on('pointermove', e => { if (hand) hand = r.at(e); }, knob);
+  r.on('pointerdown', e => { hand = r.at(e); far = 0; armed = false; knob.setPointerCapture(e.pointerId); }, knob);
+  r.on('pointermove', e => { if (hand) { const p = r.at(e); far += Math.hypot(p.x - hand.x, p.y - hand.y); hand = p; } }, knob);
   const end = () => { hand = null; armed = false; }; r.on('pointerup', end, knob); r.on('pointercancel', end, knob);
-  r.on('click', e => { if (!e.detail) { tug = performance.now() / 1000; flip(); } }, knob);
+  r.on('click', e => { if (!e.detail || far < 6) { tug = performance.now() / 1000; flip(); } }, knob); // a plain click, tap or key press tugs it too
   let debt = 0;
   r.loop((t, dt) => {
-    if (r.idle(2.5) && t > nextShow) { nextShow = t + 2.8; tug = t; setTimeout(() => r.idle(1) && flip(), 180); }
+    if (r.idle(2.5) && t > nextShow) { nextShow = t + 2.8; tug = t; setTimeout(() => el.contains(knob) && r.idle(1) && flip(), 180); }
     vs += (-swing * 30 - vs * 1.4) * dt; swing += vs * dt;
     const top = { x: W / 2 + H * .1 * Math.cos(swing) - H * .2 * Math.sin(swing), y: H * .2 };
     debt = Math.min(debt + dt, .05);
@@ -42,7 +42,6 @@ export default function cord(el, { on = true, sound = false } = {}) {
         if (hand) { const dx = hand.x - top.x, dy = hand.y - top.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, seg * 11 * 1.28 / d); e.x = top.x + dx * m; e.y = top.y + dy * m; }
         for (let i = 0; i < 11; i++) { const a = ps[i], b = ps[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - seg) / d * .5; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f; }
       }
-      if (hand) { Object.assign(e, { x: e.x, y: e.y }); }
     }
     if (hand) { const d = Math.hypot(hand.x - top.x, hand.y - top.y); if (d > seg * 11 * 1.22 && !armed) { armed = true; flip(); } if (d < seg * 11 * 1.05) armed = false; }
     if (calm() && !hand) ps.forEach((p, i) => { p.x = p.px = W / 2 + H * .1; p.y = p.py = H * .2 + i * seg; });

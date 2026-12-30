@@ -16,7 +16,7 @@ export default function bubblewrap(el, { size = 52, refill = 1.5, sound = false 
     const cols = Math.max(2, Math.round(W / size)), s = W / (cols + .5), row = s * .87, rows = Math.max(1, Math.floor((H - s) / row) + 1), y0 = (H - (rows - 1) * row) / 2;
     for (let q = 0; q < rows; q++) for (let c = 0; c < cols; c++) bs.push({ x: s * (.5 + c + (q % 2 ? .5 : 0)), y: y0 + q * row, r: s * .46, up: 1, v: 0, popped: false, seed: (c * 7 + q * 13) % 10 });
   });
-  const pop = b => { if (b.popped) return; b.popped = true; b.v = -14; if (sound) knock(500 + b.seed * 40, .5, .045); if (bs.every(q => q.popped)) { full = performance.now() / 1000; el.dispatchEvent(new CustomEvent('popped', { bubbles: true })); } };
+  const pop = b => { if (b.popped) return; b.popped = true; b.v = -14; if (sound) knock(500 + b.seed * 40, .5, .045); if (bs.every(q => q.popped)) { full = performance.now() / 1000; r.fire('popped'); } };
   const hit = p => bs.find(b => Math.hypot(b.x - p.x, b.y - p.y) < b.r * 1.05);
   r.on('pointerdown', e => { down = true; hand = r.at(e); const b = hit(hand); if (b) pop(b); el.setPointerCapture(e.pointerId); });
   r.on('pointermove', e => { const p = r.at(e); if (down && hand) { const n = Math.ceil(Math.hypot(p.x - hand.x, p.y - hand.y) / 15); for (let i = 1; i <= n; i++) { const b = hit({ x: hand.x + (p.x - hand.x) * i / n, y: hand.y + (p.y - hand.y) * i / n }); if (b) pop(b); } } hand = p; });

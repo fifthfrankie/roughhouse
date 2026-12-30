@@ -6,8 +6,8 @@ const base = location.origin + location.pathname.replace(/[^/]*$/, '');
 const kinds = ['', ...new Set(all.map(c => c.kind))];
 const start = new URLSearchParams(location.search);
 let stops = [], filter = { kind: '', words: '' };
-// Filters can be shared or bookmarked: ?kind=Reveals&q=peel (old ?job= links still work)
-const asked = start.get('kind') ?? start.get('job') ?? '';
+// Filters can be shared or bookmarked: ?kind=Reveals&q=peel
+const asked = start.get('kind') ?? '';
 if (kinds.includes(asked)) filter.kind = asked;
 filter.words = start.get('q') ?? '';
 
@@ -46,13 +46,9 @@ ${brandsHtml}
 <p id="none" hidden>Nothing matches. <button class="btn" id="clear" type="button">Clear filters</button></p>
 <div class="library">${groups.map(kind => {
   const list = all.filter(c => c.kind === kind);
-  return `<section class="group" data-group="${kind}"><div class="group-head"><h2>${kind}</h2><span class="group-n">${list.length}</span></div><div class="wall">${list.map((c, i) => {
-    const gi = all.indexOf(c);
-    return `<article class="tile" data-id="${c.id}" style="--w:${c.w};--n:${Math.min(gi, 8)}"><div class="stage"></div><a class="cap" href="#${c.id}"${c.dark ? ` style="color:${c.dark}"` : ''}><b>${c.name}</b><span>${c.verb}</span><em>Open</em></a></article>`;
-  }).join('')}</div></section>`;
+  return `<section class="group" data-group="${kind}"><div class="group-head"><h2>${kind}</h2><span class="group-n">${list.length}</span></div><div class="wall">${list.map(c => `<article class="tile" data-id="${c.id}" style="--w:${c.w};--n:${Math.min(all.indexOf(c), 8)}"><div class="stage"></div><a class="cap" href="#${c.id}"${c.dark ? ` style="color:${c.dark}"` : ''}><b>${c.name}</b><span>${c.verb}</span><em>Open</em></a></article>`).join('')}</div></section>`;
 }).join('')}</div>`;
   const find = app.querySelector('#find');
-  // Paint tiles (needs catalog color values) then start when they come near the screen.
   for (const t of app.querySelectorAll('.tile')) paint(t, all.find(c => c.id === t.dataset.id));
   // Tiles start when they come near the screen; off-screen ones pause themselves.
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); stops.push(mount(e.target.firstChild, all.find(c => c.id === e.target.dataset.id))); } }), { rootMargin: '400px' });
@@ -91,7 +87,7 @@ function copyFrom(button, get, fallback) {
   const label = button.textContent;
   button.onclick = async () => {
     try { await navigator.clipboard.writeText(get()); button.textContent = 'Copied'; }
-    catch { if (fallback) getSelection().selectAllChildren(fallback); button.textContent = fallback ? 'Selected, now press Cmd+C' : 'Copying is blocked here'; }
+    catch { if (fallback) getSelection().selectAllChildren(fallback); button.textContent = fallback ? 'Selected, now press Ctrl+C or Cmd+C' : 'Copying is blocked here'; }
     setTimeout(() => { button.textContent = label; }, 1800);
   };
 }
@@ -175,9 +171,9 @@ const setMotion = on => {
   motion.textContent = on ? 'Stop motion' : 'Start motion';
   document.getElementById('calm').hidden = !(on && less.matches);
 };
-let saved = null; try { saved = localStorage.getItem('anim-motion'); } catch {}
+let saved = null; try { saved = localStorage.getItem('roughhouse-motion'); } catch {}
 setMotion(saved !== 'off');
-motion.onclick = () => { const on = root.dataset.motion !== 'on'; setMotion(on); try { localStorage.setItem('anim-motion', on ? 'on' : 'off'); } catch {} };
+motion.onclick = () => { const on = root.dataset.motion !== 'on'; setMotion(on); try { localStorage.setItem('roughhouse-motion', on ? 'on' : 'off'); } catch {} };
 
 // Press / on the gallery to jump to the search box.
 addEventListener('keydown', e => {

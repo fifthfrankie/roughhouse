@@ -45,7 +45,7 @@ export default function scratch(el, { brush = 46, again = 4 } = {}) {
     if (revealed) return;
     revealed = true; auto = null; cv.classList.add('gone');
     next = performance.now() / 1000 + again;
-    el.dispatchEvent(new CustomEvent('scratch', { bubbles: true }));
+    r.fire('scratch');
   };
   const stroke = (a, b) => { wipe(a, b); mark(a, b); if (cells.size / (cols * rows) >= .45) reveal(); };
 
