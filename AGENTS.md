@@ -131,7 +131,7 @@ The very first version was eight quiet, data-led marks (timelines, tallies, stam
 
 ## Release
 
-1. Set the version in `package.json`. Run `npm run index` and `npm test`.
+1. Set the version in `package.json` and add it to `CHANGELOG.md`. Run `npm run index` and `npm test`.
 2. Commit to `main`, wait for the Test workflow, then `git tag -a vX.Y.Z -m "Roughhouse X.Y.Z"` and `git push origin vX.Y.Z`.
 3. Create a GitHub release from the tag. Files need no building or attaching.
 
