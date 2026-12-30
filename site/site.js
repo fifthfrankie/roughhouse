@@ -3,11 +3,12 @@ import { all, brands, recipe, rules, reset } from './catalog.js';
 
 const app = document.getElementById('app'), root = document.documentElement, told = document.getElementById('say');
 const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-const jobs = ['', ...new Set(all.map(c => c.job))];
+const kinds = ['', ...new Set(all.map(c => c.kind))];
 const start = new URLSearchParams(location.search);
-let stops = [], filter = { job: '', words: '' };
-// Filters can be shared or bookmarked: ?job=Reveal&q=peel
-if (jobs.includes(start.get('job') ?? '')) filter.job = start.get('job') ?? '';
+let stops = [], filter = { kind: '', words: '' };
+// Filters can be shared or bookmarked: ?kind=Reveals&q=peel (old ?job= links still work)
+const asked = start.get('kind') ?? start.get('job') ?? '';
+if (kinds.includes(asked)) filter.kind = asked;
 filter.words = start.get('q') ?? '';
 
 const paint = (el, c) => {
@@ -31,42 +32,46 @@ const brandsHtml = `<section class="brands" aria-labelledby="brands-h">
 <div class="brand-row">${brands.map(b => `<a class="brand-card" href="brands/${b.id}.html" style="--c:${b.bg};--t:${b.ink}"><iframe src="brands/${b.id}.html" title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe><span><b>${b.name}</b>${b.line}</span></a>`).join('')}</div>
 </section>`;
 
-const wordsOf = c => `${c.name} ${c.verb} ${c.use} ${c.job} ${c.skip} ${c.find ?? ''}`.toLowerCase();
+const wordsOf = c => `${c.name} ${c.verb} ${c.use} ${c.kind} ${c.skip} ${c.find ?? ''}`.toLowerCase();
 
 function wall() {
   root.style.cssText = ''; document.title = 'Roughhouse';
   app.className = 'home';
+  const groups = kinds.filter(Boolean);
   app.innerHTML = `<div class="tools"><input id="find" type="search" placeholder="Find one, try hero" aria-label="Find a component">
-<div class="jobs" role="group" aria-label="What it is for">${jobs.map(j => { const n = j ? all.filter(c => c.job === j).length : all.length; return `<button type="button" data-job="${j}" aria-label="${j || 'All'}, ${n} components">${j || 'All'} <span class="n">${n}</span></button>`; }).join('')}</div>
+<div class="jobs" role="group" aria-label="Category">${kinds.map(j => { const n = j ? all.filter(c => c.kind === j).length : all.length; return `<button type="button" data-kind="${j}" aria-label="${j || 'All'}, ${n} components">${j || 'All'} <span class="n">${n}</span></button>`; }).join('')}</div>
 <button class="btn" id="choose" type="button">Copy: let my AI choose</button></div>
 <p id="count" role="status"></p>
 ${brandsHtml}
-<p id="none" hidden>Nothing matches. <button class="btn" id="clear" type="button">Clear filters</button></p><div class="wall"></div>`;
-  const grid = app.querySelector('.wall'), find = app.querySelector('#find');
+<p id="none" hidden>Nothing matches. <button class="btn" id="clear" type="button">Clear filters</button></p>
+<div class="library">${groups.map(kind => {
+  const list = all.filter(c => c.kind === kind);
+  return `<section class="group" data-group="${kind}"><div class="group-head"><h2>${kind}</h2><span class="group-n">${list.length}</span></div><div class="wall">${list.map((c, i) => {
+    const gi = all.indexOf(c);
+    return `<article class="tile" data-id="${c.id}" style="--w:${c.w};--n:${Math.min(gi, 8)}"><div class="stage"></div><a class="cap" href="#${c.id}"${c.dark ? ` style="color:${c.dark}"` : ''}><b>${c.name}</b><span>${c.verb}</span><em>Open</em></a></article>`;
+  }).join('')}</div></section>`;
+}).join('')}</div>`;
+  const find = app.querySelector('#find');
+  // Paint tiles (needs catalog color values) then start when they come near the screen.
+  for (const t of app.querySelectorAll('.tile')) paint(t, all.find(c => c.id === t.dataset.id));
   // Tiles start when they come near the screen; off-screen ones pause themselves.
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); stops.push(mount(e.target.firstChild, all.find(c => c.id === e.target.dataset.id))); } }), { rootMargin: '400px' });
-  grid.append(...all.map((c, i) => {
-    const t = document.createElement('article');
-    t.className = 'tile'; t.dataset.id = c.id; paint(t, c);
-    t.style.setProperty('--w', c.w); t.style.setProperty('--n', Math.min(i, 8));
-    t.innerHTML = `<div class="stage"></div><a class="cap" href="#${c.id}"${c.dark ? ` style="color:${c.dark}"` : ''}><b>${c.name}</b><span>${c.verb}</span><em>Open</em></a>`;
-    near.observe(t);
-    return t;
-  }));
+  for (const t of app.querySelectorAll('.tile')) near.observe(t);
   stops = [() => near.disconnect()];
   const sift = () => {
     const words = filter.words.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let left = 0;
-    for (const t of grid.children) {
+    for (const t of app.querySelectorAll('.tile')) {
       const c = all.find(x => x.id === t.dataset.id), hay = wordsOf(c);
-      const ok = (!filter.job || c.job === filter.job) && words.every(w => hay.includes(w));
+      const ok = (!filter.kind || c.kind === filter.kind) && words.every(w => hay.includes(w));
       t.hidden = !ok; left += ok;
     }
+    for (const g of app.querySelectorAll('.group')) g.hidden = !g.querySelector('.tile:not([hidden])');
     app.querySelector('#none').hidden = left > 0;
-    app.querySelector('#count').textContent = filter.job || words.length ? `Showing ${left} of ${all.length}` : `All ${all.length} components, live`;
-    app.querySelectorAll('[data-job]').forEach(b => { b.ariaPressed = String(b.dataset.job === filter.job); });
+    app.querySelector('#count').textContent = filter.kind || words.length ? `Showing ${left} of ${all.length}` : `All ${all.length} components, live`;
+    app.querySelectorAll('[data-kind]').forEach(b => { b.ariaPressed = String(b.dataset.kind === filter.kind); });
     const p = new URLSearchParams();
-    if (filter.job) p.set('job', filter.job);
+    if (filter.kind) p.set('kind', filter.kind);
     if (filter.words.trim()) p.set('q', filter.words.trim());
     const qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
@@ -74,9 +79,9 @@ ${brandsHtml}
   find.value = filter.words;
   find.oninput = () => { filter.words = find.value; sift(); };
   find.onkeydown = e => { if (e.key === 'Escape' && find.value) { find.value = ''; filter.words = ''; sift(); e.preventDefault(); } };
-  app.querySelector('.jobs').onclick = e => { if (e.target.closest('[data-job]')) { filter.job = e.target.closest('[data-job]').dataset.job; sift(); } };
-  app.querySelector('#clear').onclick = () => { filter = { job: '', words: '' }; find.value = ''; sift(); find.focus(); };
-  copyFrom(app.querySelector('#choose'), () => `Read ${base}c/index.md. It lists ${all.length} animated components, each with when to use it and when not to.
+  app.querySelector('.jobs').onclick = e => { if (e.target.closest('[data-kind]')) { filter.kind = e.target.closest('[data-kind]').dataset.kind; sift(); } };
+  app.querySelector('#clear').onclick = () => { filter = { kind: '', words: '' }; find.value = ''; sift(); find.focus(); };
+  copyFrom(app.querySelector('#choose'), () => `Read ${base}c/index.md. It lists ${all.length} animated components by category (headlines, controls, lists & data, reveals), each with when to use it and when not to.
 Pick at most two that suit: <page or section>
 Tell me which and why, then add them the way the file says.`);
   sift();
@@ -106,7 +111,7 @@ function one(c) {
   const used = brands.filter(b => b.uses.includes(c.id));
   app.innerHTML = `<div class="stage"></div>
 <section class="info">
-  <div><h1 tabindex="-1">${c.name}</h1><p><b>${c.verb}.</b></p><p>Good for ${c.use}.</p><p>Skip it if ${c.skip}.</p>${used.length ? `<p class="used">Used in: ${used.map(b => `<a href="brands/${b.id}.html">${b.name}</a>`).join(', ')}</p>` : ''}</div>
+  <div><p class="eyebrow">${c.kind}</p><h1 tabindex="-1">${c.name}</h1><p><b>${c.verb}.</b></p><p>Good for ${c.use}.</p><p>Skip it if ${c.skip}.</p>${used.length ? `<p class="used">Used in: ${used.map(b => `<a href="brands/${b.id}.html">${b.name}</a>`).join(', ')}</p>` : ''}</div>
   <div><div class="sub"><h2>Change it</h2><button class="btn reset" type="button">Reset</button></div><div class="controls"></div>
     <h2>Give it to your AI</h2><pre></pre><button class="btn copy" type="button">Copy prompt</button>
     <nav class="next" aria-label="Other components"><a href="#${prev.id}">Back to ${prev.name}</a><a href="#${next.id}">Next: ${next.name}</a></nav></div>

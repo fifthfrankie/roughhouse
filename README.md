@@ -12,10 +12,10 @@ Then open http://localhost:4321. There is nothing to install; it only needs Pyth
 
 | Page | What's there |
 |---|---|
-| [/](http://localhost:4321/) | 27 components to play with, change and copy |
+| [/](http://localhost:4321/) | 27 components to play with, change and copy, grouped by category |
 | [/brands/](http://localhost:4321/brands/) | 3 whole brands built from the components: Hull, Darn, Dial |
 
-On the home page you can search, filter by job, stop motion, or press **Copy: let my AI choose**. Each component page has controls to change the text and colours, a **Reset** button, a **Used in:** line when a brand features it, and a prompt to hand to your AI.
+On the home page you can search, filter by category (Headlines, Controls, Lists & data, Reveals), stop motion, or press **Copy: let my AI choose**. Each component page shows its category, controls to change the text and colours, a **Reset** button, a **Used in:** line when a brand features it, and a prompt to hand to your AI.
 
 ## Use it on a site
 
